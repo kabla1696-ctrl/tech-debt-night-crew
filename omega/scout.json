@@ -1,0 +1,5 @@
+{
+  "id": "scout-agent",
+  "instructions": "Scans and ranks SonarQube issues by severity weight and effort, excluding security hotspots.",
+  "model": "gemini-2.5-flash"
+}

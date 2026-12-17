@@ -1,0 +1,26 @@
+{
+  "name": "tech-debt-night-crew",
+  "version": "1.0.0",
+  "description": "Tech-Debt Night Crew powered by Tirion + Omega agents for autonomous tech debt remediation with SonarQube quality gate enforcement.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/cli.js run",
+    "test": "node --test",
+    "demo": "node src/cli.js demo"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.4.2",
+    "@future-agi/omega-sdk": "^1.4.2",
+    "@future-agi/omega-memory": "^1.4.2"
+  },
+  "keywords": [
+    "tech-debt",
+    "night-shift",
+    "omega",
+    "tirion",
+    "sonarqube",
+    "ai-agents"
+  ],
+  "author": "Zidan Shake",
+  "license": "MIT"
+}
