@@ -27,7 +27,7 @@ function git(args, options = {}) {
 }
 
 function dirtyPaths() {
-  const out = git(['status', '--porcelain', '--', '.', ':!state.json', ':!runs']);
+  const out = git(['status', '--porcelain', '--', '.', ':!runs']);
   return out.split('\n').filter(Boolean);
 }
 
@@ -37,11 +37,12 @@ function cleanupAfterFailure(branchName, preHead) {
   } catch {
     // already on main
   }
-  // Restore dirty paths outside runs and state.json (Tirion leftovers)
+  // Restore dirty paths outside runs (Tirion leftovers)
   const dirty = dirtyPaths();
   if (dirty.length > 0) {
-    git(['checkout', '.', '--', '.', ':!state.json', ':!runs'], { stdio: 'inherit' });
-    git(['clean', '-fd', '--exclude=state.json', '--exclude=runs'], { stdio: 'inherit' });
+    git(['checkout', 'HEAD', '--', '.', ':!runs'], { stdio: 'inherit' });
+    git(['checkout-index', '--stage=all', '--', '.'], { stdio: 'inherit' });
+    git(['clean', '-fd', '--exclude=runs'], { stdio: 'inherit' });
   }
   try {
     git(['branch', '-D', branchName], { stdio: 'inherit' });
@@ -51,7 +52,7 @@ function cleanupAfterFailure(branchName, preHead) {
 }
 
 function stageAndCommit(issue) {
-  git(['add', '-A', '--', '.', ':!state.json', ':!runs'], { stdio: 'inherit' });
+  git(['add', '-A', '--', '.', ':!runs'], { stdio: 'inherit' });
   const subject = `Fix ${issue.key}: ${String(issue.message || 'tech debt remediation').replace(/\s+/g, ' ').slice(0, 100)}`;
   git(['commit', '-m', subject], { stdio: 'inherit' });
 }
@@ -200,7 +201,7 @@ export class Fixer {
       if (currentBranch === 'main' && postHead !== preHead && postDirty.length > 0) {
         // Tirion switched to main, committed or made changes there.
         // Stage/commit on main temporarily or stash/move them to fix branch, reset main, and commit on fix branch.
-        git(['add', '-A', '--', '.', ':!state.json', ':!runs'], { stdio: 'inherit' });
+        git(['add', '-A', '--', '.', ':!runs'], { stdio: 'inherit' });
         git(['commit', '-m', `Temporary commit for ${issue.key}`], { stdio: 'inherit' });
         const dirtyCommit = git(['rev-parse', 'HEAD']).trim();
         git(['checkout', branchName], { stdio: 'inherit' });
@@ -216,7 +217,7 @@ export class Fixer {
           message: `Tirion modified/committed on main with dirty paths; moved to ${branchName} and restored main`
         };
       } else if (postDirty.length > 0) {
-        git(['add', '-A', '--', '.', ':!state.json', ':!runs'], { stdio: 'inherit' });
+        git(['add', '-A', '--', '.', ':!runs'], { stdio: 'inherit' });
         const subject = `Fix ${issue.key}: ${String(issue.message || 'tech debt remediation').replace(/\s+/g, ' ').slice(0, 100)}`;
         git(['commit', '-m', subject], { stdio: 'inherit' });
 
