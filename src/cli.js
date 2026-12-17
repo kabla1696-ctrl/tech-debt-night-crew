@@ -1,4 +1,5 @@
 import process from 'node:process';
+import fs from 'node:fs';
 import { Crew } from './crew.js';
 
 async function main() {
@@ -7,6 +8,10 @@ async function main() {
 
   if (command === 'demo') {
     console.log('🚀 Running Tech-Debt Night Crew in OFFLINE DEMO mode...');
+    const stateFile = 'state.json';
+    try {
+      if (fs.existsSync(stateFile)) fs.unlinkSync(stateFile);
+    } catch (e) {}
     const fixtureIssues = [
       {
         key: 'ISSUE-001',

@@ -32,20 +32,21 @@ export class Reporter {
     fs.appendFileSync(ledgerFile, JSON.stringify(record) + '\n', 'utf8');
   }
 
-  generateMorningReport(results = { fixed: [], skipped: [], needsHuman: [] }) {
+  generateMorningReport(results) {
+    const activeResults = results || { fixed: [], skipped: [], needsHuman: [] };
     const reportPath = path.join(this.runsDir, 'morning-report.md');
     const dateStr = new Date().toISOString().split('T')[0];
 
-    const fixedList = results.fixed.length > 0
-      ? results.fixed.map(f => `- **${f.key}** (${f.message || 'Fixed'}) [Branch: \`${f.branch}\`, Gate: **${f.gateStatus || 'OK'}**]`).join('\n')
+    const fixedList = activeResults.fixed.length > 0
+      ? activeResults.fixed.map(f => `- **${f.key}** (${f.message || 'Fixed'}) [Branch: \`${f.branch}\`, Gate: **${f.gateStatus || 'OK'}**]`).join('\n')
       : '_No issues fixed in this run._';
 
-    const skippedList = results.skipped.length > 0
-      ? results.skipped.map(s => `- **${s.key}** (${s.reason || 'Skipped'})`).join('\n')
+    const skippedList = activeResults.skipped.length > 0
+      ? activeResults.skipped.map(s => `- **${s.key}** (${s.reason || 'Skipped'})`).join('\n')
       : '_No issues skipped._';
 
-    const needsHumanList = results.needsHuman.length > 0
-      ? results.needsHuman.map(n => `- **${n.key}** (${n.reason || 'Requires human review'})`).join('\n')
+    const needsHumanList = activeResults.needsHuman.length > 0
+      ? activeResults.needsHuman.map(n => `- **${n.key}** (${n.reason || 'Requires human review'})`).join('\n')
       : '_None._';
 
     const content = `# Tech-Debt Night Crew - Morning Report (${dateStr})

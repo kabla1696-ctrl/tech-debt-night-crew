@@ -3,11 +3,12 @@
 ## Executive Summary
 Autonomous tech-debt remediation run completed with SonarQube quality gate enforcement.
 
-### Fixed (0)
-_No issues fixed in this run._
+### Fixed (2)
+- **ISSUE-001** (Unused variable unusedConfig in legacy.js) [Branch: `fix/ISSUE-001`, Gate: **OK**]
+- **ISSUE-002** (Use === instead of == in legacy.js) [Branch: `fix/ISSUE-002`, Gate: **OK**]
 
-### Skipped (0)
-_No issues skipped._
+### Skipped (1)
+- **ISSUE-003** (Gate failed: ERROR)
 
 ### Needs Human Review (0)
 _None._

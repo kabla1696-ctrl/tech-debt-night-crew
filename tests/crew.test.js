@@ -48,6 +48,9 @@ test('Gatekeeper never merges on quality gate failure or error status', async ()
 });
 
 test('Demo end-to-end execution runs successfully and produces proof ledger and morning report', async () => {
+  const testStateFile = 'test-demo-state.json';
+  if (fs.existsSync(testStateFile)) fs.unlinkSync(testStateFile);
+
   const fixtureIssues = [
     {
       key: 'DEMO-1',
@@ -60,6 +63,7 @@ test('Demo end-to-end execution runs successfully and produces proof ledger and 
   ];
 
   const crew = new Crew({ simulated: true, fixtureIssues });
+  crew.state = new StateManager(testStateFile);
   const results = await crew.runCycle('test-demo-run');
 
   assert.strictEqual(results.fixed.length, 1);
@@ -67,4 +71,6 @@ test('Demo end-to-end execution runs successfully and produces proof ledger and 
 
   assert.ok(fs.existsSync('runs/morning-report.md'));
   assert.ok(fs.existsSync('runs/proof-ledger.jsonl'));
+
+  if (fs.existsSync(testStateFile)) fs.unlinkSync(testStateFile);
 });

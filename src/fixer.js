@@ -38,8 +38,8 @@ export class Fixer {
         console.warn('Tirion CLI invocation warning:', tirionErr.message);
       }
 
-      execSync('git add -A', { stdio: 'inherit' });
-      execSync(`git commit -m "Fix ${issue.key}: ${issue.message || 'tech debt remediation'}"`, { stdio: 'inherit' });
+      execSync('git add -A', { stdio: 'inherit', env: { ...process.env, PATH: process.env.PATH || '/usr/bin:/bin:/usr/sbin:/sbin' } });
+      execSync(`git commit -m "Fix ${issue.key}: ${issue.message || 'tech debt remediation'}"`, { stdio: 'inherit', env: { ...process.env, PATH: process.env.PATH || '/usr/bin:/bin:/usr/sbin:/sbin' } });
 
       return {
         success: true,

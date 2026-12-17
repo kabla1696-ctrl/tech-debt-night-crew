@@ -43,8 +43,8 @@ export class Gatekeeper {
 
     if (gateStatus === 'OK') {
       try {
-        execSync('git checkout main || git checkout master', { stdio: 'inherit' });
-        execSync(`git merge --no-ff ${branch} -m "Merge branch ${branch} after SonarQube gate pass"`, { stdio: 'inherit' });
+        execSync('git checkout main || git checkout master', { stdio: 'inherit', env: { ...process.env, PATH: process.env.PATH || '/usr/bin:/bin:/usr/sbin:/sbin' } });
+        execSync(`git merge --no-ff ${branch} -m "Merge branch ${branch} after SonarQube gate pass"`, { stdio: 'inherit', env: { ...process.env, PATH: process.env.PATH || '/usr/bin:/bin:/usr/sbin:/sbin' } });
         return {
           passed: true,
           status: 'OK',
@@ -62,9 +62,9 @@ export class Gatekeeper {
     } else {
       // Revert branch, NEVER merge without gate pass
       try {
-        execSync('git checkout main || git checkout master', { stdio: 'inherit' });
+        execSync('git checkout main || git checkout master', { stdio: 'inherit', env: { ...process.env, PATH: process.env.PATH || '/usr/bin:/bin:/usr/sbin:/sbin' } });
         // Delete branch safely
-        execSync(`git branch -D ${branch}`, { stdio: 'inherit' });
+        execSync(`git branch -D ${branch}`, { stdio: 'inherit', env: { ...process.env, PATH: process.env.PATH || '/usr/bin:/bin:/usr/sbin:/sbin' } });
       } catch (revertErr) {
         // ignore
       }

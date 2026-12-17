@@ -46,7 +46,7 @@ export class Scout {
     if (!effortStr) return 15;
     const match = effortStr.match(/(\d+)(h|min|d)?/);
     if (!match) return 15;
-    const val = parseInt(match[1], 10);
+    const val = Number.parseInt(match[1], 10);
     const unit = match[2];
     if (unit === 'h') return val * 60;
     if (unit === 'd') return val * 440;
