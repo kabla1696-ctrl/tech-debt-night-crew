@@ -31,6 +31,20 @@ function dirtyPaths() {
   return out.split('\n').filter(Boolean);
 }
 
+function stageAndCommit(issue) {
+  git(['add', '-A', '--', '.', ':!state.json', ':!runs'], { stdio: 'inherit' });
+  const subject = `Fix ${issue.key}: ${String(issue.message || 'tech debt remediation').replace(/\s+/g, ' ').slice(0, 100)}`;
+  git(['commit', '-m', subject], { stdio: 'inherit' });
+}
+
+function moveToBranchAndRestoreMain(branchName, commitHash, preHead) {
+  git(['checkout', branchName], { stdio: 'inherit' });
+  git(['cherry-pick', commitHash], { stdio: 'inherit' });
+  git(['checkout', 'main'], { stdio: 'inherit' });
+  git(['reset', '--hard', preHead], { stdio: 'inherit' });
+  git(['checkout', branchName], { stdio: 'inherit' });
+}
+
 /**
  * Fixer: creates fix/<key>, hands the fix to Tirion headless with a bounded
  * prompt (--max-model-requests caps Gemini quota), commits only if Tirion
