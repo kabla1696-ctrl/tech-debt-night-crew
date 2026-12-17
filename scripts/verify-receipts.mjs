@@ -4,14 +4,18 @@ import process from 'node:process';
 import { verifyChain } from '../src/receipts.js';
 
 function main() {
-  const arg = process.argv[2] || 'runs/proof-ledger.jsonl';
-  const resolvedPath = path.resolve(process.cwd(), arg);
-  const relative = path.relative(process.cwd(), resolvedPath);
-  if (relative.startsWith('..') || path.isAbsolute(relative)) {
-    console.error(`RECEIPTS: BROKEN at index 0: path traversal detected: ${arg}`);
+  const arg = process.argv[2] !== undefined ? process.argv[2] : 'runs/proof-ledger.jsonl';
+  const allowed = {
+    'runs/proof-ledger.jsonl': path.join(process.cwd(), 'runs', 'proof-ledger.jsonl'),
+    'runs/gauntlet-ledger.jsonl': path.join(process.cwd(), 'runs', 'gauntlet-ledger.jsonl'),
+  };
+
+  if (!Object.prototype.hasOwnProperty.call(allowed, arg)) {
+    console.error(`RECEIPTS: BROKEN at index 0: invalid ledger argument: ${arg}. Allowed ledgers: runs/proof-ledger.jsonl, runs/gauntlet-ledger.jsonl`);
     process.exit(1);
   }
-  const ledgerPath = resolvedPath;
+
+  const ledgerPath = allowed[arg];
 
   if (!fs.existsSync(ledgerPath)) {
     console.error(`RECEIPTS: BROKEN at index 0: ledger file not found at ${ledgerPath}`);
