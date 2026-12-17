@@ -1,9 +1,17 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import process from 'node:process';
 import { verifyChain } from '../src/receipts.js';
 
 function main() {
-  const ledgerPath = process.argv[2] || 'runs/proof-ledger.jsonl';
+  const arg = process.argv[2] || 'runs/proof-ledger.jsonl';
+  const resolvedPath = path.resolve(process.cwd(), arg);
+  const relative = path.relative(process.cwd(), resolvedPath);
+  if (relative.startsWith('..') || path.isAbsolute(relative)) {
+    console.error(`RECEIPTS: BROKEN at index 0: path traversal detected: ${arg}`);
+    process.exit(1);
+  }
+  const ledgerPath = resolvedPath;
 
   if (!fs.existsSync(ledgerPath)) {
     console.error(`RECEIPTS: BROKEN at index 0: ledger file not found at ${ledgerPath}`);

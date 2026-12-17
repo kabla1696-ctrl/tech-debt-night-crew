@@ -9,7 +9,7 @@ export function canonical(value) {
   if (Array.isArray(value)) {
     return '[' + value.map(canonical).join(',') + ']';
   }
-  const keys = Object.keys(value).sort();
+  const keys = Object.keys(value).sort((a, b) => a.localeCompare(b));
   const sortedObj = {};
   for (const k of keys) {
     sortedObj[k] = value[k];
