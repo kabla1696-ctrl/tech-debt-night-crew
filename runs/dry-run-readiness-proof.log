@@ -1,0 +1,65 @@
+=== 6h-loop dry-run readiness proof (SHORT run, honestly labelled) ===
+started: 2026-12-17T07:42:11.518Z  sandbox: /tmp/night-crew-dry-run-IU0786
+bound: 0.15 min (9s), poll every 2000ms, simulated gate
+This proves loop/heartbeat/checkpoint mechanics only. It is NOT the 6h unattended run.
+
+--- loop log (heartbeats) ---
+[2026-12-17T07:42:11.519Z] Unattended loop started: max runtime 9s, poll every 2s
+[2026-12-17T07:42:11.523Z] Heartbeat: cycle 1 done, 9s left in unattended window
+[2026-12-17T07:42:13.526Z] Heartbeat: cycle 2 done, 7s left in unattended window
+[2026-12-17T07:42:15.529Z] Heartbeat: cycle 3 done, 5s left in unattended window
+[2026-12-17T07:42:17.532Z] Heartbeat: cycle 4 done, 3s left in unattended window
+[2026-12-17T07:42:19.535Z] Heartbeat: cycle 5 done, 1s left in unattended window
+[2026-12-17T07:42:20.519Z] Unattended loop finished after 5 cycle(s)
+
+--- proof ledger (one line per gate decision, across ALL cycles) ---
+{"timestamp":"2026-12-17T07:42:11.521Z","runId":"dry-run-readiness-cycle-1","mode":"simulated-demo","issueKey":"ISSUE-001","branch":"fix/ISSUE-001","gateStatus":"OK","action":"merged","message":"Gate PASSED for ISSUE-001. Simulated merge of fix/ISSUE-001 to main."}
+{"timestamp":"2026-12-17T07:42:11.521Z","runId":"dry-run-readiness-cycle-1","mode":"simulated-demo","issueKey":"ISSUE-002","branch":"fix/ISSUE-002","gateStatus":"OK","action":"merged","message":"Gate PASSED for ISSUE-002. Simulated merge of fix/ISSUE-002 to main."}
+{"timestamp":"2026-12-17T07:42:11.523Z","runId":"dry-run-readiness-cycle-1","mode":"simulated-demo","issueKey":"ISSUE-003","branch":"fix/ISSUE-003","gateStatus":"ERROR","action":"refused","message":"Gate FAILED (ERROR) for ISSUE-003. Merge REFUSED; fix/ISSUE-003 kept for human review, main untouched."}
+
+--- checkpoint (state.json after the loop) ---
+{
+  "completedKeys": [
+    "ISSUE-001",
+    "ISSUE-002"
+  ],
+  "skippedKeys": [
+    "ISSUE-003"
+  ],
+  "inProgressKey": null,
+  "lastRunTimestamp": "2026-12-17T07:42:11.523Z",
+  "history": [
+    {
+      "key": "ISSUE-001",
+      "action": "completed",
+      "timestamp": "2026-12-17T07:42:11.521Z",
+      "branch": "fix/ISSUE-001",
+      "gateStatus": "OK"
+    },
+    {
+      "key": "ISSUE-002",
+      "action": "completed",
+      "timestamp": "2026-12-17T07:42:11.522Z",
+      "branch": "fix/ISSUE-002",
+      "gateStatus": "OK"
+    },
+    {
+      "key": "ISSUE-003",
+      "action": "skipped",
+      "reason": "Gate failed: ERROR",
+      "timestamp": "2026-12-17T07:42:11.523Z"
+    }
+  ]
+}
+
+--- assertions ---
+PASS  loop ran multiple cycles unattended (cycles=5)
+PASS  heartbeat logged every cycle (heartbeats=5)
+PASS  loop stopped itself at its bound (elapsed 9.0s, bound 9s)
+PASS  gate decisions recorded once, never redone in later cycles (ledger=3)
+PASS  2 merged on gate OK, 1 refused on gate ERROR (merged=2, refused=1)
+PASS  checkpoint: ISSUE-001+ISSUE-002 completed, ISSUE-003 refused, nothing in progress
+PASS  every ledger line tagged simulated-demo (never confused with live)
+
+DRY-RUN READINESS: PASS (short loop mechanics proven; the 6h night run is still scheduled, not claimed)
+finished: 2026-12-17T07:42:20.521Z

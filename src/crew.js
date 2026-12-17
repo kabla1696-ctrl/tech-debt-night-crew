@@ -8,6 +8,11 @@ import { StateManager } from './state.js';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+function formatDuration(ms) {
+  if (ms >= 60000) return `${Math.round(ms / 60000)}min`;
+  return `${Math.max(0, Math.round(ms / 1000))}s`;
+}
+
 /**
  * Crew orchestrator: Scout -> Fixer (Tirion) -> Gatekeeper (Sonar) -> Reporter.
  * Omega agent specs in omega/ describe the same four roles for the Omega
@@ -132,12 +137,12 @@ export class Crew {
     const pollMs = options.pollMs ?? (this.config.POLL_MINUTES || 30) * 60_000;
     const deadline = Date.now() + maxRuntimeMs;
     let cycle = 0;
-    this.reporter.logRunEvent(runId, `Unattended loop started: max runtime ${Math.round(maxRuntimeMs / 60000)}min, poll every ${Math.round(pollMs / 1000)}s`);
+    this.reporter.logRunEvent(runId, `Unattended loop started: max runtime ${formatDuration(maxRuntimeMs)}, poll every ${formatDuration(pollMs)}`);
     while (!this.stopRequested && Date.now() < deadline) {
       cycle++;
       await this.runCycle(`${runId}-cycle-${cycle}`);
       const remainingMs = deadline - Date.now();
-      this.reporter.logRunEvent(runId, `Heartbeat: cycle ${cycle} done, ${Math.max(0, Math.round(remainingMs / 60000))}min left in unattended window`);
+      this.reporter.logRunEvent(runId, `Heartbeat: cycle ${cycle} done, ${formatDuration(Math.max(0, remainingMs))} left in unattended window`);
       if (remainingMs <= 0 || this.stopRequested) break;
       await sleep(Math.min(pollMs, remainingMs));
     }

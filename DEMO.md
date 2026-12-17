@@ -16,3 +16,20 @@ nobody else demos.
 
 Prep checklist: terminal font large, `npm test` green beforehand, SonarCloud
 tab open, PR tab open, demo + pull-the-plug rehearsed once (both < 10s).
+
+## Timing verified (17 Dec 2026, build machine)
+
+Every command in the script was measured, not estimated:
+
+| Command | Measured | Script slot |
+|---|---|---|
+| `npm run demo` | 0.04–0.05s | 0:20–1:10 (narration-bound) |
+| `npm run pull-the-plug` | ~1.2s | 1:40–2:15 (narration-bound) |
+| `npm test` | ~2s (21/21) | prep checklist, before recording |
+| `npm run dry-run` | ~9s (5 cycles) | optional cutaway: heartbeat + checkpoint proof, honestly labelled not-the-6h-run |
+
+Total command time is under 15 seconds; the 3 minutes are spent talking,
+which is the point — there is slack to let the refusal moment land.
+If a live command ever misbehaves on recording day, fall back to the
+captured assets: `runs/demo-transcript.md` and `docs/demo-terminal.svg`
+(regenerate fresh ones any time with `npm run demo-assets`).
