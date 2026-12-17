@@ -31,6 +31,20 @@ function dirtyPaths() {
   return out.split('\n').filter(Boolean);
 }
 
+function stageAndCommit(issue) {
+  git(['add', '-A', '--', '.', ':!state.json', ':!runs'], { stdio: 'inherit' });
+  const subject = `Fix ${issue.key}: ${String(issue.message || 'tech debt remediation').replace(/\s+/g, ' ').slice(0, 100)}`;
+  git(['commit', '-m', subject], { stdio: 'inherit' });
+}
+
+function moveToBranchAndRestoreMain(branchName, commitHash, preHead) {
+  git(['checkout', branchName], { stdio: 'inherit' });
+  git(['cherry-pick', commitHash], { stdio: 'inherit' });
+  git(['checkout', 'main'], { stdio: 'inherit' });
+  git(['reset', '--hard', preHead], { stdio: 'inherit' });
+  git(['checkout', branchName], { stdio: 'inherit' });
+}
+
 /**
  * Fixer: creates fix/<key>, hands the fix to Tirion headless with a bounded
  * prompt (--max-model-requests caps Gemini quota), commits only if Tirion
@@ -121,7 +135,8 @@ export class Fixer {
       `Issue ${issue.key}: ${issue.message || 'Remediate code smell or bug'}`,
       `Component: ${issue.component || 'codebase'}.`,
       `Make the smallest correct change, keep style clean, no unused variables, strict equality ===.`,
-      `Do not run git commands; the crew commits and gates your change.`
+      `Do not run git commands; the crew commits and gates your change.`,
+      `Do not commit and do not switch branches.`
     ].join(' ');
 
     if (this.config.DRY_RUN || simulated) {
@@ -145,6 +160,9 @@ export class Fixer {
 
       git(['checkout', '-b', branchName], { stdio: 'inherit' });
 
+      const preHead = git(['rev-parse', 'HEAD']).trim();
+      const preBranch = git(['rev-parse', '--abbrev-ref', 'HEAD']).trim();
+
       try {
         await this.runTirionSubagent(issue, prompt);
       } catch (tirionErr) {
@@ -156,7 +174,63 @@ export class Fixer {
         };
       }
 
-      if (dirtyPaths().length === 0) {
+      const postHead = git(['rev-parse', 'HEAD']).trim();
+      const currentBranch = git(['rev-parse', '--abbrev-ref', 'HEAD']).trim();
+      const postDirty = dirtyPaths();
+
+      if (currentBranch === 'main' && postHead !== preHead && postDirty.length > 0) {
+        // Tirion switched to main, committed or made changes there.
+        // Stage/commit on main temporarily or stash/move them to fix branch, reset main, and commit on fix branch.
+        git(['add', '-A', '--', '.', ':!state.json', ':!runs'], { stdio: 'inherit' });
+        git(['commit', '-m', `Temporary commit for ${issue.key}`], { stdio: 'inherit' });
+        const dirtyCommit = git(['rev-parse', 'HEAD']).trim();
+        git(['checkout', branchName], { stdio: 'inherit' });
+        git(['cherry-pick', dirtyCommit], { stdio: 'inherit' });
+        git(['checkout', 'main'], { stdio: 'inherit' });
+        git(['reset', '--hard', preHead], { stdio: 'inherit' });
+        git(['checkout', branchName], { stdio: 'inherit' });
+
+        return {
+          success: true,
+          branch: branchName,
+          simulated: false,
+          message: `Tirion modified/committed on main with dirty paths; moved to ${branchName} and restored main`
+        };
+      } else if (postDirty.length > 0) {
+        git(['add', '-A', '--', '.', ':!state.json', ':!runs'], { stdio: 'inherit' });
+        const subject = `Fix ${issue.key}: ${String(issue.message || 'tech debt remediation').replace(/\s+/g, ' ').slice(0, 100)}`;
+        git(['commit', '-m', subject], { stdio: 'inherit' });
+
+        return {
+          success: true,
+          branch: branchName,
+          simulated: false,
+          message: `Tirion fixed ${issue.key} on branch ${branchName}`
+        };
+      } else if (postHead !== preHead && currentBranch === branchName) {
+        return {
+          success: true,
+          branch: branchName,
+          simulated: false,
+          message: `Tirion committed fix for ${issue.key} on branch ${branchName}`
+        };
+      } else if (postHead !== preHead && currentBranch === 'main') {
+        // Tirion switched to main and committed there. Move that commit onto the fix branch
+        // and reset main back to preHead, keeping nothing on main without the gate.
+        const tirionCommit = postHead;
+        git(['checkout', branchName], { stdio: 'inherit' });
+        git(['cherry-pick', tirionCommit], { stdio: 'inherit' });
+        git(['checkout', 'main'], { stdio: 'inherit' });
+        git(['reset', '--hard', preHead], { stdio: 'inherit' });
+        git(['checkout', branchName], { stdio: 'inherit' });
+
+        return {
+          success: true,
+          branch: branchName,
+          simulated: false,
+          message: `Tirion committed on main; moved fix commit to ${branchName} and restored main`
+        };
+      } else {
         git(['checkout', 'main'], { stdio: 'inherit' });
         git(['branch', '-D', branchName], { stdio: 'inherit' });
         return {
@@ -165,17 +239,6 @@ export class Fixer {
           error: 'Tirion produced no changes; nothing to gate or merge'
         };
       }
-
-      git(['add', '-A', '--', '.', ':!state.json', ':!runs'], { stdio: 'inherit' });
-      const subject = `Fix ${issue.key}: ${String(issue.message || 'tech debt remediation').replace(/\s+/g, ' ').slice(0, 100)}`;
-      git(['commit', '-m', subject], { stdio: 'inherit' });
-
-      return {
-        success: true,
-        branch: branchName,
-        simulated: false,
-        message: `Tirion fixed ${issue.key} on branch ${branchName}`
-      };
     } catch (err) {
       try {
         git(['checkout', 'main'], { stdio: 'inherit' });

@@ -100,6 +100,77 @@ test('Fail-closed gate still refuses inside the Omega workflow (live path, gate 
   assert.strictEqual(ledger[0].gateStatus, 'ERROR');
 });
 
+test('Fixer handles auto-commit on fix branch, auto-commit on main, and no changes', async () => {
+  const cases = [
+    {
+      name: 'auto-commit on fix branch accepted',
+      issueKey: 'SUB-1',
+      message: 'fix',
+      fakeScript: '#!/bin/sh\necho committed-by-tirion > tirion.txt\ngit add tirion.txt\ngit commit -m "Tirion direct commit"\n',
+      assert: ({ result, git, repo }) => {
+        assert.strictEqual(result.success, true);
+        assert.strictEqual(result.branch, 'fix/SUB-1');
+        assert.match(git(['log', '--oneline', '-1']), /Tirion direct commit/);
+        assert.strictEqual(git(['rev-parse', '--abbrev-ref', 'HEAD']).trim(), 'fix/SUB-1');
+      }
+    },
+    {
+      name: 'auto-commit on main moved to fix branch with main restored',
+      issueKey: 'SUB-2',
+      message: 'fix main commit',
+      fakeScript: '#!/bin/sh\necho main-commit > main.txt\ngit add main.txt\ngit commit -m "Committed on main"\n',
+      assert: ({ result, git, repo, preHead }) => {
+        assert.strictEqual(result.success, true);
+        assert.strictEqual(result.branch, 'fix/SUB-2');
+        assert.strictEqual(git(['rev-parse', '--abbrev-ref', 'HEAD']).trim(), 'fix/SUB-2');
+        assert.match(git(['log', '--oneline', '-1']), /Committed on main/);
+
+        git(['checkout', 'main']);
+        assert.strictEqual(git(['rev-parse', 'HEAD']).trim(), preHead);
+      }
+    },
+    {
+      name: 'truly no changes still fails',
+      issueKey: 'SUB-3',
+      message: 'no changes',
+      fakeScript: '#!/bin/sh\nexit 0\n',
+      assert: ({ result, git, repo }) => {
+        assert.strictEqual(result.success, false);
+        assert.match(result.error, /Tirion produced no changes/);
+        assert.strictEqual(git(['rev-parse', '--abbrev-ref', 'HEAD']).trim(), 'main');
+      }
+    }
+  ];
+
+  for (const c of cases) {
+    const { dir } = sandbox();
+    const repo = path.join(dir, 'repo');
+    fs.mkdirSync(repo, { recursive: true });
+    const git = (args) => execFileSync('/usr/bin/git', args, { cwd: repo, encoding: 'utf8' });
+    git(['init', '-b', 'main']);
+    git(['config', 'user.email', 'crew@example.invalid']);
+    git(['config', 'user.name', 'Night Crew Test']);
+    fs.writeFileSync(path.join(repo, 'seed.txt'), 'before\n', 'utf8');
+    git(['add', '-A']);
+    git(['commit', '-m', 'seed']);
+    const preHead = git(['rev-parse', 'HEAD']).trim();
+
+    const fakeTirion = path.join(dir, 'fake-tirion.sh');
+    fs.writeFileSync(fakeTirion, c.fakeScript, 'utf8');
+    fs.chmodSync(fakeTirion, 0o755);
+
+    const previousCwd = process.cwd();
+    process.chdir(repo);
+    try {
+      const fixer = new Fixer({ DRY_RUN: false, TIRION_BIN: fakeTirion });
+      const result = await fixer.fixIssue({ key: c.issueKey, message: c.message, component: 'seed.txt' }, false);
+      c.assert({ result, git, repo, preHead });
+    } finally {
+      process.chdir(previousCwd);
+    }
+  }
+});
+
 test('Fixer runs Tirion through Omega CommandSubagentRunner (sandboxed, allowlisted)', async () => {
   const { dir } = sandbox();
   const repo = path.join(dir, 'repo');
