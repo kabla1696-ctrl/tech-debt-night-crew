@@ -1,0 +1,54 @@
+{
+  "generatedAt": "2026-12-17T16:02:52.530Z",
+  "commit": "ad650cb",
+  "verdict": "PASS",
+  "comment": "pull-the-plug and dry-run refresh proof logs under runs/; demo and gauntlet run in temp isolation; runs offline without tokens/network/quotas; does not claim the 6h unattended night run.",
+  "steps": [
+    {
+      "id": "tests",
+      "ok": true,
+      "detail": "TAP passed: 49, failed: 0",
+      "durationMs": 5098
+    },
+    {
+      "id": "coverage",
+      "ok": true,
+      "detail": "All files line coverage: 93.02% (>= 90%)",
+      "durationMs": 6532
+    },
+    {
+      "id": "demo",
+      "ok": true,
+      "detail": "Demo completed successfully with Fixed: 2 and Refused: 1",
+      "durationMs": 1495
+    },
+    {
+      "id": "gauntlet",
+      "ok": true,
+      "detail": "GAUNTLET: PASS (6/6 bad fixes refused)",
+      "durationMs": 46
+    },
+    {
+      "id": "receipts",
+      "ok": true,
+      "detail": "Verified proof ledger (3 chained, 3 legacy) and gauntlet ledgers (6 chained, temp 6 chained).",
+      "durationMs": 56
+    },
+    {
+      "id": "pull-the-plug",
+      "ok": true,
+      "detail": "PULL-THE-PLUG PROOF: PASS",
+      "durationMs": 3038
+    },
+    {
+      "id": "dry-run",
+      "ok": true,
+      "detail": "DRY-RUN READINESS: PASS",
+      "durationMs": 10360
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "total": 7
+  }
+}

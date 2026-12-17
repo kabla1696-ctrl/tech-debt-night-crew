@@ -1,10 +1,10 @@
 === Pull-the-plug resilience proof ===
-started: 2026-12-17T07:58:35Z  sandbox: /tmp/tmp.fye7SCxNm6
+started: 2026-12-17T16:02:39Z  sandbox: /tmp/tmp.V0oezyQwPv
 --- Run 1: start crew, SIGKILL mid-run (after ISSUE-001 checkpoint) ---
 Running Tech-Debt Night Crew in OFFLINE DEMO mode (simulated gate, no git touched)...
-(node:74205) [OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT] Warning: tool calls re-run on resume: no durable tool journal. Set up a tool journal, or move effects after the last workflowInterrupt() call; see https://docs.futureagi.com/docs/omega/orchestration/workflows-execution#pause-inside-a-tool-step
+(node:734690) [OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT] Warning: tool calls re-run on resume: no durable tool journal. Set up a tool journal, or move effects after the last workflowInterrupt() call; see https://docs.futureagi.com/docs/omega/orchestration/workflows-execution#pause-inside-a-tool-step
 (Use `node --trace-warnings ...` to show where the warning was created)
-SIGKILL sent to pid 74205 (simulated power loss)
+SIGKILL sent to pid 734690 (simulated power loss)
 state checkpoint after kill:
 {
   "completedKeys": [
@@ -12,12 +12,12 @@ state checkpoint after kill:
   ],
   "skippedKeys": [],
   "inProgressKey": null,
-  "lastRunTimestamp": "2026-12-17T07:58:37.624Z",
+  "lastRunTimestamp": "2026-12-17T16:02:40.578Z",
   "history": [
     {
       "key": "ISSUE-001",
       "action": "completed",
-      "timestamp": "2026-12-17T07:58:37.624Z",
+      "timestamp": "2026-12-17T16:02:40.578Z",
       "branch": "fix/ISSUE-001",
       "gateStatus": "OK"
     }
@@ -29,14 +29,14 @@ DEMO COMPLETE!
 - Fixed: 1
 - Refused (gate said no, nothing merged): 1
 - Needs Human: 0
-Morning report: /tmp/tmp.fye7SCxNm6/runs/morning-report.md
-Proof ledger: /tmp/tmp.fye7SCxNm6/runs/proof-ledger.jsonl
-(node:74264) [OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT] Warning: tool calls re-run on resume: no durable tool journal. Set up a tool journal, or move effects after the last workflowInterrupt() call; see https://docs.futureagi.com/docs/omega/orchestration/workflows-execution#pause-inside-a-tool-step
+Morning report: /tmp/tmp.V0oezyQwPv/runs/morning-report.md
+Proof ledger: /tmp/tmp.V0oezyQwPv/runs/proof-ledger.jsonl
+(node:734757) [OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT] Warning: tool calls re-run on resume: no durable tool journal. Set up a tool journal, or move effects after the last workflowInterrupt() call; see https://docs.futureagi.com/docs/omega/orchestration/workflows-execution#pause-inside-a-tool-step
 (Use `node --trace-warnings ...` to show where the warning was created)
 --- Assertions (from proof ledger, not from console claims) ---
 PASS  ISSUE-001 merged exactly once (no redo after kill)
 PASS  ISSUE-002 merged exactly once (resumed and finished)
 PASS  ISSUE-003 refused exactly once (gate said no)
 PASS  final checkpoint: completed=ISSUE-001,ISSUE-002 refused=ISSUE-003
-finished: 2026-12-17T07:58:39Z
+finished: 2026-12-17T16:02:42Z
 PULL-THE-PLUG PROOF: PASS (killed mid-run, resumed, zero redone work)

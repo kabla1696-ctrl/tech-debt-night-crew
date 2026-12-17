@@ -8,13 +8,22 @@ Before starting the 6-hour unattended run, verify the following preflight condit
 2. **Environment Variables:** Verify required environment tokens/configuration are present (e.g., SonarQube token, LLM credentials).
 3. **Preflight Gate Command:**
    ```bash
-   node src/cli.js run
+   npm test
+   npm run gauntlet
+   npm run judge-replay
+   node src/cli.js run --dry-run
    ```
-   Must pass successfully (exit code 0) verifying gatekeeper connectivity and dry-run execution.
+   Must pass successfully (exit code 0) verifying clean tree, gauntlet refusal, judge replay verdict, and dry-run single-cycle execution (simulated, touches no git/real state). Note: unknown flags and combining `--loop` with `--dry-run` are rejected.
 
 ---
 
 ## 2. Execution Procedure
+
+### Token & Work-Queue Blocker Notice
+**DO NOT start the 6-hour unattended run with an empty queue or without a verified token.**
+- The live loop requires a valid `SONAR_TOKEN` (SonarQube Cloud token for project `kabla1696-ctrl_tech-debt-night-crew`) plus a real open-issue work queue.
+- Without a token, the gate fails closed (`ERROR`) and an empty 6-hour run proves nothing.
+- Verify your open-issue work queue beforehand via the SonarCloud project issues page or the Scout module.
 
 ### Step 1: Verification & Tests
 Run the test suite and dry-run checks:
@@ -28,20 +37,16 @@ Perform a dry-run check to ensure all components and mock/live integrations resp
 ```bash
 node src/cli.js run --dry-run
 ```
+Unknown flags and combining --loop with --dry-run are rejected with an error.
 
-### Step 3: Start the Unattended Loop
-Start the unattended loop for the 6-hour session:
+### Step 3: Start the Unattended 6-Hour Loop
+Launch the unattended loop with `MAX_RUNTIME_MINUTES=420` (420 minutes ensures a true 6h+ window after startup/poll boundaries; setting it to exactly 360 can land under 6h):
 ```bash
-npm run loop
+MAX_RUNTIME_MINUTES=420 npm run loop
 ```
-*(Alternative: `node src/cli.js run --loop`)*
-
-### Step 4: Heartbeat & Log Monitoring
-- Monitor heartbeats and logs periodically without interacting with or interrupting the running process:
-  ```bash
-  node src/cli.js report
-  ```
-- Check output files under `runs/` or console logs for periodic heartbeats.
+*(Alternative: `MAX_RUNTIME_MINUTES=420 node src/cli.js run --loop`)*
+- **Heartbeat Log Location:** Check console output or log files written under `runs/` for periodic heartbeats.
+- **Do-Not-Touch Rule:** Monitor heartbeats and logs periodically without interacting with or interrupting the running process (`node src/cli.js report`).
 
 ---
 

@@ -1,21 +1,21 @@
 === 6h-loop dry-run readiness proof (SHORT run, honestly labelled) ===
-started: 2026-12-17T07:58:24.142Z  sandbox: /tmp/night-crew-dry-run-mmD9hr
+started: 2026-12-17T16:02:43.499Z  sandbox: /tmp/night-crew-dry-run-kE0TJ0
 bound: 0.15 min (9s), poll every 2000ms, simulated gate
 This proves loop/heartbeat/checkpoint mechanics only. It is NOT the 6h unattended run.
 
 --- loop log (heartbeats) ---
-[2026-12-17T07:58:24.143Z] Unattended loop started: max runtime 9s, poll every 2s
-[2026-12-17T07:58:24.312Z] Heartbeat: cycle 1 done, 9s left in unattended window
-[2026-12-17T07:58:26.863Z] Heartbeat: cycle 2 done, 6s left in unattended window
-[2026-12-17T07:58:28.889Z] Heartbeat: cycle 3 done, 4s left in unattended window
-[2026-12-17T07:58:30.915Z] Heartbeat: cycle 4 done, 2s left in unattended window
-[2026-12-17T07:58:32.940Z] Heartbeat: cycle 5 done, 0s left in unattended window
-[2026-12-17T07:58:33.144Z] Unattended loop finished after 5 cycle(s)
+[2026-12-17T16:02:43.501Z] Unattended loop started: max runtime 9s, poll every 2s
+[2026-12-17T16:02:43.611Z] Heartbeat: cycle 1 done, 9s left in unattended window
+[2026-12-17T16:02:45.647Z] Heartbeat: cycle 2 done, 7s left in unattended window
+[2026-12-17T16:02:47.674Z] Heartbeat: cycle 3 done, 5s left in unattended window
+[2026-12-17T16:02:49.704Z] Heartbeat: cycle 4 done, 3s left in unattended window
+[2026-12-17T16:02:51.730Z] Heartbeat: cycle 5 done, 1s left in unattended window
+[2026-12-17T16:02:52.503Z] Unattended loop finished after 5 cycle(s)
 
 --- proof ledger (one line per gate decision, across ALL cycles) ---
-{"timestamp":"2026-12-17T07:58:24.240Z","runId":"dry-run-readiness-cycle-1","mode":"simulated-demo","issueKey":"ISSUE-001","branch":"fix/ISSUE-001","gateStatus":"OK","action":"merged","message":"Gate PASSED for ISSUE-001. Simulated merge of fix/ISSUE-001 to main."}
-{"timestamp":"2026-12-17T07:58:24.268Z","runId":"dry-run-readiness-cycle-1","mode":"simulated-demo","issueKey":"ISSUE-002","branch":"fix/ISSUE-002","gateStatus":"OK","action":"merged","message":"Gate PASSED for ISSUE-002. Simulated merge of fix/ISSUE-002 to main."}
-{"timestamp":"2026-12-17T07:58:24.276Z","runId":"dry-run-readiness-cycle-1","mode":"simulated-demo","issueKey":"ISSUE-003","branch":"fix/ISSUE-003","gateStatus":"ERROR","action":"refused","message":"Gate FAILED (ERROR) for ISSUE-003. Merge REFUSED; fix/ISSUE-003 kept for human review, main untouched."}
+{"timestamp":"2026-12-17T16:02:43.571Z","runId":"dry-run-readiness-cycle-1","mode":"simulated-demo","issueKey":"ISSUE-001","branch":"fix/ISSUE-001","gateStatus":"OK","action":"merged","message":"Gate PASSED for ISSUE-001. Simulated merge of fix/ISSUE-001 to main.","seq":0,"prevHash":"GENESIS","hash":"6858c03c1916f4806ac94a02637ee1a464a86adea1e08eaca6a7e3855a964a6e"}
+{"timestamp":"2026-12-17T16:02:43.583Z","runId":"dry-run-readiness-cycle-1","mode":"simulated-demo","issueKey":"ISSUE-002","branch":"fix/ISSUE-002","gateStatus":"OK","action":"merged","message":"Gate PASSED for ISSUE-002. Simulated merge of fix/ISSUE-002 to main.","seq":1,"prevHash":"6858c03c1916f4806ac94a02637ee1a464a86adea1e08eaca6a7e3855a964a6e","hash":"34ebd64dbb56470b46eef27b8e3506a1b80870a32894c7a5e128aeab2771fa8d"}
+{"timestamp":"2026-12-17T16:02:43.589Z","runId":"dry-run-readiness-cycle-1","mode":"simulated-demo","issueKey":"ISSUE-003","branch":"fix/ISSUE-003","gateStatus":"ERROR","action":"refused","message":"Gate FAILED (ERROR) for ISSUE-003. Merge REFUSED; fix/ISSUE-003 kept for human review, main untouched.","seq":2,"prevHash":"34ebd64dbb56470b46eef27b8e3506a1b80870a32894c7a5e128aeab2771fa8d","hash":"32d5f507bf34aafb3b3697b409ce1dda65af7d73dca848bc6a2300655542823e"}
 
 --- checkpoint (state.json after the loop) ---
 {
@@ -27,19 +27,19 @@ This proves loop/heartbeat/checkpoint mechanics only. It is NOT the 6h unattende
     "ISSUE-003"
   ],
   "inProgressKey": null,
-  "lastRunTimestamp": "2026-12-17T07:58:24.276Z",
+  "lastRunTimestamp": "2026-12-17T16:02:43.589Z",
   "history": [
     {
       "key": "ISSUE-001",
       "action": "completed",
-      "timestamp": "2026-12-17T07:58:24.240Z",
+      "timestamp": "2026-12-17T16:02:43.571Z",
       "branch": "fix/ISSUE-001",
       "gateStatus": "OK"
     },
     {
       "key": "ISSUE-002",
       "action": "completed",
-      "timestamp": "2026-12-17T07:58:24.268Z",
+      "timestamp": "2026-12-17T16:02:43.583Z",
       "branch": "fix/ISSUE-002",
       "gateStatus": "OK"
     },
@@ -47,7 +47,7 @@ This proves loop/heartbeat/checkpoint mechanics only. It is NOT the 6h unattende
       "key": "ISSUE-003",
       "action": "skipped",
       "reason": "Gate failed: ERROR",
-      "timestamp": "2026-12-17T07:58:24.276Z"
+      "timestamp": "2026-12-17T16:02:43.589Z"
     }
   ]
 }
@@ -62,11 +62,11 @@ This proves loop/heartbeat/checkpoint mechanics only. It is NOT the 6h unattende
     "gatekeeper-agent",
     "reporter-agent"
   ],
-  "briefingTraceId": "trace_cd400042-00a9-4415-8a8e-3c40a540999a",
+  "briefingTraceId": "trace_76475d55-282c-483b-aa56-acf37cc22d13",
   "briefingContent": "Echo: Night crew cycle dry-run-readiness-cycle-5 (simulated-demo) starting: scout -> fixer (Tirion subagent) -> gatekeeper (Sonar, fail-closed) -> reporter.",
   "workflowId": "tech-debt-night-crew-cycle",
-  "workflowRunId": "workflow_run_2ec2d3c8-f9ac-4d00-beab-34e2466de1af",
-  "traceId": "trace_ab26e2db-c5b3-405c-a666-7e4f6b80fe55",
+  "workflowRunId": "workflow_run_12f3ca92-80a2-4497-8ee1-d971ef43bb34",
+  "traceId": "trace_ab270b9f-bf38-42d3-bd5a-6c54ebeba329",
   "status": "succeeded",
   "steps": [
     {
@@ -206,4 +206,4 @@ PASS  every ledger line tagged simulated-demo (never confused with live)
 PASS  cycle ran on Omega workflow + runAgent briefing (status=succeeded, model=echo)
 
 DRY-RUN READINESS: PASS (short loop mechanics proven; the 6h night run is still scheduled, not claimed)
-finished: 2026-12-17T07:58:33.146Z
+finished: 2026-12-17T16:02:52.505Z
