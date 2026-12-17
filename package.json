@@ -11,12 +11,13 @@
     "report": "node src/cli.js report",
     "pull-the-plug": "bash scripts/pull-the-plug.sh",
     "dry-run": "node scripts/dry-run-readiness.mjs",
-    "demo-assets": "node scripts/make-demo-assets.mjs"
+    "demo-assets": "node scripts/make-demo-assets.mjs",
+    "test:coverage": "node --experimental-test-coverage --test"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.4.2",
-    "@future-agi/omega-sdk": "^1.4.2",
-    "@future-agi/omega-memory": "^1.4.2"
+    "@future-agi/omega-memory": "^1.4.2",
+    "@future-agi/omega-sdk": "^1.4.2"
   },
   "keywords": [
     "tech-debt",
