@@ -12,15 +12,17 @@ export class SonarClient {
   }
 
   async fetchApi(endpoint, options = {}) {
-    if (!this.config.SONAR_TOKEN) {
+    if (!this.config.SONAR_TOKEN && !this.config.SONAR_PUBLIC_READ) {
       throw new Error('No SONAR_TOKEN provided');
     }
     const url = `https://sonarcloud.io/api/${endpoint}`;
     const headers = {
-      Authorization: `Basic ${Buffer.from(this.config.SONAR_TOKEN + ':').toString('base64')}`,
       Accept: 'application/json',
       ...options.headers
     };
+    if (this.config.SONAR_TOKEN) {
+      headers.Authorization = `Basic ${Buffer.from(this.config.SONAR_TOKEN + ':').toString('base64')}`;
+    }
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {

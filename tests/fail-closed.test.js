@@ -61,6 +61,53 @@ test('Missing-token gate short-circuits polling (waiting cannot fix it)', async 
   assert.strictEqual(calls, 1);
 });
 
+test('SONAR_PUBLIC_READ enables public read without token and omits Authorization header', async () => {
+  let capturedHeaders = null;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, opts) => {
+    capturedHeaders = opts.headers;
+    return {
+      ok: true,
+      json: async () => ({ projectStatus: { status: 'OK', conditions: [] } })
+    };
+  };
+  try {
+    const sonar = new SonarClient({ SONAR_TOKEN: '', SONAR_PUBLIC_READ: true, SONAR_PROJECT: 'pub-proj' });
+    const status = await sonar.getQualityGateStatus();
+    assert.strictEqual(status.status, 'OK');
+    assert.ok(capturedHeaders);
+    assert.strictEqual(capturedHeaders.Authorization, undefined);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('SONAR_PUBLIC_READ HTTP 500 still yields gate ERROR (fail-closed)', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => {
+    return {
+      ok: false,
+      status: 500,
+      text: async () => 'Internal Server Error'
+    };
+  };
+  try {
+    const sonar = new SonarClient({ SONAR_TOKEN: '', SONAR_PUBLIC_READ: true, SONAR_PROJECT: 'pub-proj' });
+    const status = await sonar.getQualityGateStatus();
+    assert.strictEqual(status.status, 'ERROR');
+    assert.match(status.error, /status 500/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('Default no-token without public-read still throws No SONAR_TOKEN provided', async () => {
+  const sonar = new SonarClient({ SONAR_TOKEN: '', SONAR_PUBLIC_READ: false, SONAR_PROJECT: 'proj' });
+  await assert.rejects(async () => {
+    await sonar.fetchApi('issues/search');
+  }, /No SONAR_TOKEN provided/);
+});
+
 test('Sonar client fails closed on missing status and on API exceptions', async () => {
   const sonar = new SonarClient({ SONAR_PROJECT: 'x' });
   sonar.fetchApi = async () => ({ projectStatus: {} });

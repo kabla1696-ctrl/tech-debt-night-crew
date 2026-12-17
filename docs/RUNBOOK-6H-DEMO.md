@@ -21,8 +21,8 @@ Before starting the 6-hour unattended run, verify the following preflight condit
 
 ### Token & Work-Queue Blocker Notice
 **DO NOT start the 6-hour unattended run with an empty queue or without a verified token.**
-- The live loop requires a valid `SONAR_TOKEN` (SonarQube Cloud token for project `kabla1696-ctrl_tech-debt-night-crew`) plus a real open-issue work queue.
-- Without a token, the gate fails closed (`ERROR`) and an empty 6-hour run proves nothing.
+- The live loop requires a valid `SONAR_TOKEN` (SonarQube Cloud token for project `kabla1696-ctrl_tech-debt-night-crew`) or `SONAR_PUBLIC_READ=true`, plus a real open-issue work queue.
+- Without a token or public read enabled, the gate fails closed (`ERROR`) and an empty 6-hour run proves nothing.
 - Verify your open-issue work queue beforehand via the SonarCloud project issues page or the Scout module.
 
 ### Step 1: Verification & Tests
