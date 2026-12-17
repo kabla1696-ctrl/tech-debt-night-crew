@@ -8,6 +8,7 @@
     "test": "node --test",
     "gauntlet": "node scripts/gauntlet.mjs",
     "verify-receipts": "node scripts/verify-receipts.mjs",
+    "judge-replay": "node scripts/judge-replay.mjs",
     "demo": "node src/cli.js demo",
     "loop": "node src/cli.js run --loop",
     "report": "node src/cli.js report",
