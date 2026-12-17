@@ -1,12 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { chainEntry } from './receipts.js';
 
 function clean(text) {
   return String(text ?? '').replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ').trim();
 }
 
 /**
- * Reporter: timestamped run log, append-only proof ledger (one JSON line per
+ * Reporter: timestamped run log, hash-linked append-only proof ledger (one JSON line per
  * gate decision, with run id + mode so demo and live entries can never be
  * confused), and the morning report a human reads with coffee.
  * The refused list is a feature: every fix the gate said no to is named,
@@ -29,7 +30,13 @@ export class Reporter {
 
   appendProofLedger(entry) {
     const ledgerFile = path.join(this.runsDir, 'proof-ledger.jsonl');
-    const record = { timestamp: this.getTimestamp(), ...entry };
+    const existing = this.readLedger();
+    const last = existing.length > 0 ? existing[existing.length - 1] : null;
+    let prevEntry = last;
+    if (prevEntry && prevEntry.seq === undefined) {
+      prevEntry = { ...prevEntry, seq: existing.length - 1 };
+    }
+    const record = chainEntry(prevEntry, { timestamp: this.getTimestamp(), ...entry });
     fs.appendFileSync(ledgerFile, JSON.stringify(record) + '\n', 'utf8');
     return record;
   }
