@@ -5,6 +5,7 @@ import { Fixer } from './fixer.js';
 import { Gatekeeper } from './gatekeeper.js';
 import { Reporter } from './reporter.js';
 import { StateManager } from './state.js';
+import { OmegaCrewRunner } from './omega-crew.js';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -15,10 +16,11 @@ function formatDuration(ms) {
 
 /**
  * Crew orchestrator: Scout -> Fixer (Tirion) -> Gatekeeper (Sonar) -> Reporter.
- * Omega agent specs in omega/ describe the same four roles for the Omega
- * runtime; this class is the deterministic spine they coordinate through.
- * State is checkpointed after every issue, so a killed run resumes exactly
- * where it stopped and never redoes finished work.
+ * The cycle runs as a real Omega workflow (src/omega-crew.js, agents built
+ * from the specs in omega/); the tools wrap the deterministic modules, so
+ * the fail-closed gate and checkpoint/no-redo state behave exactly as
+ * before. State is checkpointed after every issue, so a killed run resumes
+ * exactly where it stopped and never redoes finished work.
  */
 export class Crew {
   constructor(options = {}) {
@@ -33,6 +35,8 @@ export class Crew {
     this.fixtureIssues = options.fixtureIssues || null;
     this.stepDelayMs = options.stepDelayMs ?? this.config.STEP_DELAY_MS ?? 0;
     this.stopRequested = false;
+    this.omega = options.omegaRunner || new OmegaCrewRunner(this.config);
+    this.lastOmegaRun = null;
   }
 
   requestStop() {
@@ -47,83 +51,28 @@ export class Crew {
     if (resumed) {
       this.reporter.logRunEvent(runId, `Resume check: ${resumed} was in progress when the last run stopped; finished work will not be redone`);
     }
-
-    let issues = [];
-    if (this.simulated && this.fixtureIssues) {
-      issues = this.fixtureIssues;
-    } else {
-      try {
-        issues = await this.sonar.searchOpenIssues();
-      } catch (err) {
-        this.reporter.logRunEvent(runId, `Failed to fetch SonarQube issues: ${err.message}`);
-        const empty = { fixed: [], skipped: [], needsHuman: [] };
-        this.reporter.generateMorningReport(empty, { runId, mode, startedAt, finishedAt: new Date().toISOString() });
-        return empty;
-      }
-    }
-
-    const rankedQueue = this.scout.rankIssues(issues);
-    this.reporter.logRunEvent(runId, `Scout ranked ${rankedQueue.length} issues (security hotspots excluded)`);
-    const maxFixes = this.config.MAX_FIXES || 5;
-    let fixedCount = 0;
-    const results = { fixed: [], skipped: [], needsHuman: [] };
-
-    for (const issue of rankedQueue) {
-      if (this.stopRequested) {
-        this.reporter.logRunEvent(runId, 'Stop requested; checkpoint saved, remaining queue deferred to next run');
-        break;
-      }
-      if (this.state.isDone(issue.key)) {
-        this.reporter.logRunEvent(runId, `Skipping already processed issue ${issue.key} (state resume check, no-redo)`);
-        continue;
-      }
-      if (fixedCount >= maxFixes) {
-        // Deferred, NOT marked done: it stays first in line tomorrow night.
-        this.reporter.logRunEvent(runId, `Max fixes limit (${maxFixes}) reached; ${issue.key} deferred, not dropped`);
-        results.skipped.push({ key: issue.key, reason: 'Deferred: max fixes limit reached, stays queued for next run' });
-        continue;
-      }
-
-      this.state.setInProgress(issue.key);
-      this.reporter.logRunEvent(runId, `Processing issue ${issue.key} [severity: ${issue.severity}, score: ${issue.score?.toFixed(2)}]`);
-
-      const fixResult = await this.fixer.fixIssue(issue, this.simulated);
-      if (!fixResult.success) {
-        this.reporter.logRunEvent(runId, `Fixer failed for ${issue.key}: ${fixResult.error}`);
-        results.needsHuman.push({ key: issue.key, reason: fixResult.error || 'Fixer failed' });
-        this.state.markSkipped(issue.key, 'Fixer failed');
-        this.reporter.appendProofLedger({
-          runId, mode, issueKey: issue.key, branch: fixResult.branch,
-          gateStatus: 'ERROR', action: 'fixer_failed', message: fixResult.error
-        });
-      } else {
-        const gateResult = await this.gatekeeper.evaluateAndMerge(
-          issue, fixResult.branch, this.simulated, issue.forceFail ? 'ERROR' : 'OK'
-        );
-        this.reporter.appendProofLedger({
-          runId, mode, issueKey: issue.key, branch: fixResult.branch,
-          gateStatus: gateResult.status, action: gateResult.action,
-          message: gateResult.message || gateResult.error
-        });
-        this.reporter.logRunEvent(runId, gateResult.message || `Gate ${gateResult.status} for ${issue.key}`);
-        if (gateResult.passed) {
-          results.fixed.push({ key: issue.key, branch: fixResult.branch, gateStatus: gateResult.status, message: issue.message });
-          this.state.markCompleted(issue.key, { branch: fixResult.branch, gateStatus: gateResult.status });
-          fixedCount++;
-        } else {
-          results.skipped.push({ key: issue.key, reason: gateResult.message || `Gate failed: ${gateResult.status}` });
-          this.state.markSkipped(issue.key, `Gate failed: ${gateResult.status}`);
-        }
-      }
-
-      if (this.stepDelayMs > 0) await sleep(this.stepDelayMs);
-    }
-
-    results.refused = results.skipped;
-    this.reporter.generateMorningReport(results, {
-      runId, mode, startedAt, finishedAt: new Date().toISOString()
-    });
-    this.reporter.logRunEvent(runId, `Cycle complete. Fixed: ${results.fixed.length}, Refused: ${results.skipped.length}, Needs Human: ${results.needsHuman.length}`);
+    const ctx = {
+      runId,
+      mode,
+      startedAt,
+      simulated: this.simulated,
+      fixtureIssues: this.fixtureIssues,
+      config: this.config,
+      sonar: this.sonar,
+      scout: this.scout,
+      fixer: this.fixer,
+      gatekeeper: this.gatekeeper,
+      reporter: this.reporter,
+      state: this.state,
+      stepDelayMs: this.stepDelayMs,
+      shouldStop: () => this.stopRequested,
+      results: { fixed: [], skipped: [], needsHuman: [] },
+      fixedCount: 0,
+      stopLogged: false,
+      fetchError: null
+    };
+    const { results, omega } = await this.omega.runCycle(ctx);
+    this.lastOmegaRun = omega;
     return results;
   }
 

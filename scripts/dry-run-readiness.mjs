@@ -64,6 +64,11 @@ say('--- checkpoint (state.json after the loop) ---');
 say(JSON.stringify(checkpoint, null, 2));
 say('');
 
+const omega = crew.lastOmegaRun;
+say('--- Omega runtime receipt (last cycle) ---');
+say(JSON.stringify(omega, null, 2));
+say('');
+
 const heartbeats = loopLog.split('\n').filter((l) => l.includes('Heartbeat:')).length;
 const merged = ledger.filter((e) => e.action === 'merged').length;
 const refused = ledger.filter((e) => e.action === 'refused').length;
@@ -80,7 +85,10 @@ const checks = [
     checkpoint.skippedKeys.includes('ISSUE-003') &&
     checkpoint.inProgressKey === null],
   ['every ledger line tagged simulated-demo (never confused with live)',
-    ledger.every((e) => e.mode === 'simulated-demo')]
+    ledger.every((e) => e.mode === 'simulated-demo')],
+  [`cycle ran on Omega workflow + runAgent briefing (status=${omega?.status}, model=${omega?.model})`,
+    omega?.status === 'succeeded' && /^workflow_run_/.test(omega?.workflowRunId || '') &&
+    /^trace_/.test(omega?.briefingTraceId || '')]
 ];
 
 say('--- assertions ---');

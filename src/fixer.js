@@ -1,5 +1,12 @@
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
 import process from 'node:process';
+import {
+  CommandSubagentRunner,
+  createSandbox,
+  createShellSubagentProfile
+} from '@future-agi/omega-core';
 import { loadConfig } from './config.js';
 
 const GIT = '/usr/bin/git';
@@ -27,13 +34,84 @@ function dirtyPaths() {
 /**
  * Fixer: creates fix/<key>, hands the fix to Tirion headless with a bounded
  * prompt (--max-model-requests caps Gemini quota), commits only if Tirion
- * actually changed something. No shell anywhere: every command is execFile
- * with an argument array, so issue text can never inject commands.
+ * actually changed something. Tirion runs as an Omega subagent through
+ * CommandSubagentRunner in a local sandbox whose command allowlist contains
+ * only the Tirion binary. No shell anywhere: git is execFile with an
+ * argument array and the subagent profile is a command + args array, so
+ * issue text can never inject commands.
  * In DRY_RUN / simulation it touches no git state at all.
  */
 export class Fixer {
-  constructor(config = loadConfig()) {
+  constructor(config = loadConfig(), subagentRunner = null) {
     this.config = config;
+    this.subagentRunner = subagentRunner || new CommandSubagentRunner({ defaultTimeoutMs: 900_000 });
+    this.lastSubagentRun = null;
+  }
+
+  /**
+   * Run Tirion headless as an Omega CommandSubagentRunner subagent.
+   * Throws with the subagent summary on any non-success status, so the
+   * caller's existing failure path (back to main, nothing gated) applies.
+   */
+  resolveTirionBin() {
+    const bin = this.config.TIRION_BIN;
+    if (bin.includes('/')) return bin;
+    for (const dir of SAFE_PATH.split(':')) {
+      const candidate = path.join(dir, bin);
+      try {
+        fs.accessSync(candidate, fs.constants.X_OK);
+        return candidate;
+      } catch {
+        // keep looking along the fixed PATH
+      }
+    }
+    return bin;
+  }
+
+  async runTirionSubagent(issue, prompt) {
+    // PATH only: the Omega sandbox inherits HOME itself and refuses a
+    // HOME override (it decides which shell startup files are read).
+    const env = { PATH: SAFE_PATH };
+    const command = this.resolveTirionBin();
+    const profile = createShellSubagentProfile({
+      id: 'tirion-fixer',
+      name: 'tirion-fixer',
+      runtime: 'code-agent',
+      command,
+      args: ['--prompt', prompt, '--max-model-requests', '12', '--no-subagents'],
+      cwd: process.cwd(),
+      env,
+      timeoutMs: 900_000,
+      description: 'Tirion headless fixer subagent, bounded model requests, no subagents of its own.'
+    });
+    const sandbox = createSandbox({
+      mode: 'local',
+      root: process.cwd(),
+      timeoutMs: 900_000,
+      env,
+      commandAllowlist: [command, this.config.TIRION_BIN, path.basename(command)]
+    });
+    const result = await this.subagentRunner.run({
+      task: `Fix SonarQube issue ${issue.key} with Tirion headless`,
+      stdin: '',
+      profile,
+      sandbox,
+      timeoutMs: 900_000,
+      metadata: { issueKey: String(issue.key) }
+    });
+    this.lastSubagentRun = {
+      id: result.id,
+      profileId: result.profileId,
+      status: result.status,
+      exitCode: result.exitCode,
+      durationMs: result.durationMs,
+      summary: result.summary
+    };
+    if (result.status !== 'succeeded') {
+      const tail = String(result.stderr || '').trim().split('\n').slice(-3).join(' ');
+      throw new Error(`${result.summary}${tail ? ` ${tail}` : ''}`);
+    }
+    return result;
   }
 
   async fixIssue(issue, simulated = false) {
@@ -68,15 +146,7 @@ export class Fixer {
       git(['checkout', '-b', branchName], { stdio: 'inherit' });
 
       try {
-        execFileSync(this.config.TIRION_BIN, [
-          '--prompt', prompt,
-          '--max-model-requests', '12',
-          '--no-subagents'
-        ], {
-          stdio: 'inherit',
-          timeout: 900_000,
-          env: { PATH: SAFE_PATH, HOME: process.env.HOME || '/home/nishi' }
-        });
+        await this.runTirionSubagent(issue, prompt);
       } catch (tirionErr) {
         git(['checkout', 'main'], { stdio: 'inherit' });
         return {
