@@ -44,8 +44,8 @@ function main() {
     // Parse TAP pass/fail, ok exit0+fail0
     const passMatches = output.match(/^# pass\s+(\d+)/m);
     const failMatches = output.match(/^# fail\s+(\d+)/m);
-    const passed = passMatches ? parseInt(passMatches[1], 10) : null;
-    const failed = failMatches ? parseInt(failMatches[1], 10) : null;
+    const passed = passMatches ? Number.parseInt(passMatches[1], 10) : null;
+    const failed = failMatches ? Number.parseInt(failMatches[1], 10) : null;
 
     if (failed !== 0 || passed === null || passed === 0) {
       throw new Error(`TAP test failure or unexpected output. Passed: ${passed}, Failed: ${failed}`);
@@ -69,8 +69,8 @@ function main() {
       if (line.includes('all files')) {
         const parts = line.split('|').map(p => p.trim());
         if (parts.length >= 2) {
-          const val = parseFloat(parts[1]);
-          if (!isNaN(val)) {
+          const val = Number.parseFloat(parts[1]);
+          if (!Number.isNaN(val)) {
             linePct = val;
             break;
           }
@@ -82,11 +82,11 @@ function main() {
       // Fallback search for any line matching coverage percentage if format differs
       const match = output.match(/all files\s+\|\s+([\d.]+)/);
       if (match) {
-        linePct = parseFloat(match[1]);
+        linePct = Number.parseFloat(match[1]);
       }
     }
 
-    if (linePct === null || isNaN(linePct)) {
+    if (linePct === null || Number.isNaN(linePct)) {
       throw new Error('Could not parse all files line coverage percentage from test coverage output.');
     }
 
