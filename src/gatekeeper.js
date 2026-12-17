@@ -2,6 +2,8 @@ import { execSync } from 'node:child_process';
 import { loadConfig } from './config.js';
 import { SonarClient } from './sonar.js';
 
+const SAFE_ENV = { PATH: '/usr/local/bin:/usr/bin:/bin' };
+
 /**
  * Gatekeeper module: polls quality gate; pass -> merge to main; fail/timeout -> revert branch, log reason.
  * NEVER merges without gate pass.
@@ -43,8 +45,8 @@ export class Gatekeeper {
 
     if (gateStatus === 'OK') {
       try {
-        execSync('git checkout main || git checkout master', { stdio: 'inherit', env: { ...process.env, PATH: process.env.PATH || '/usr/bin:/bin:/usr/sbin:/sbin' } });
-        execSync(`git merge --no-ff ${branch} -m "Merge branch ${branch} after SonarQube gate pass"`, { stdio: 'inherit', env: { ...process.env, PATH: process.env.PATH || '/usr/bin:/bin:/usr/sbin:/sbin' } });
+        execSync('/usr/bin/git checkout main || /usr/bin/git checkout master', { stdio: 'inherit', env: SAFE_ENV });
+        execSync(`/usr/bin/git merge --no-ff ${branch} -m "Merge branch ${branch} after SonarQube gate pass"`, { stdio: 'inherit', env: SAFE_ENV });
         return {
           passed: true,
           status: 'OK',
@@ -62,9 +64,9 @@ export class Gatekeeper {
     } else {
       // Revert branch, NEVER merge without gate pass
       try {
-        execSync('git checkout main || git checkout master', { stdio: 'inherit', env: { ...process.env, PATH: process.env.PATH || '/usr/bin:/bin:/usr/sbin:/sbin' } });
+        execSync('/usr/bin/git checkout main || /usr/bin/git checkout master', { stdio: 'inherit', env: SAFE_ENV });
         // Delete branch safely
-        execSync(`git branch -D ${branch}`, { stdio: 'inherit', env: { ...process.env, PATH: process.env.PATH || '/usr/bin:/bin:/usr/sbin:/sbin' } });
+        execSync(`/usr/bin/git branch -D ${branch}`, { stdio: 'inherit', env: SAFE_ENV });
       } catch (revertErr) {
         // ignore
       }

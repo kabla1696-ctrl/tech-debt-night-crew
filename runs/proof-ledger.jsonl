@@ -34,3 +34,17 @@
 {"timestamp":"2026-12-17T03:23:09.185Z","issueKey":"ISSUE-001","branch":"fix/ISSUE-001","gateStatus":"OK","action":"merged","message":"Gate PASSED for ISSUE-001. Simulated merge of fix/ISSUE-001 to main."}
 {"timestamp":"2026-12-17T03:23:09.185Z","issueKey":"ISSUE-002","branch":"fix/ISSUE-002","gateStatus":"OK","action":"merged","message":"Gate PASSED for ISSUE-002. Simulated merge of fix/ISSUE-002 to main."}
 {"timestamp":"2026-12-17T03:23:09.186Z","issueKey":"ISSUE-003","branch":"fix/ISSUE-003","gateStatus":"ERROR","action":"reverted","message":"Gate FAILED (ERROR) for ISSUE-003. Simulated revert of branch fix/ISSUE-003."}
+{"timestamp":"2026-12-17T03:23:53.370Z","issueKey":"DEMO-1","branch":"fix/DEMO-1","gateStatus":"OK","action":"merged","message":"Gate PASSED for DEMO-1. Simulated merge of fix/DEMO-1 to main."}
+{"timestamp":"2026-12-17T03:23:53.556Z","issueKey":"ISSUE-001","branch":"fix/ISSUE-001","gateStatus":"OK","action":"merged","message":"Gate PASSED for ISSUE-001. Simulated merge of fix/ISSUE-001 to main."}
+{"timestamp":"2026-12-17T03:23:53.557Z","issueKey":"ISSUE-002","branch":"fix/ISSUE-002","gateStatus":"OK","action":"merged","message":"Gate PASSED for ISSUE-002. Simulated merge of fix/ISSUE-002 to main."}
+{"timestamp":"2026-12-17T03:23:53.557Z","issueKey":"ISSUE-003","branch":"fix/ISSUE-003","gateStatus":"ERROR","action":"reverted","message":"Gate FAILED (ERROR) for ISSUE-003. Simulated revert of branch fix/ISSUE-003."}
+{"timestamp":"2026-12-17T03:24:00.678Z","issueKey":"DEMO-1","branch":"fix/DEMO-1","gateStatus":"OK","action":"merged","message":"Gate PASSED for DEMO-1. Simulated merge of fix/DEMO-1 to main."}
+{"timestamp":"2026-12-17T03:24:04.270Z","issueKey":"DEMO-1","branch":"fix/DEMO-1","gateStatus":"OK","action":"merged","message":"Gate PASSED for DEMO-1. Simulated merge of fix/DEMO-1 to main."}
+{"timestamp":"2026-12-17T03:24:07.733Z","issueKey":"ISSUE-001","branch":"fix/ISSUE-001","gateStatus":"OK","action":"merged","message":"Gate PASSED for ISSUE-001. Simulated merge of fix/ISSUE-001 to main."}
+{"timestamp":"2026-12-17T03:24:07.733Z","issueKey":"ISSUE-002","branch":"fix/ISSUE-002","gateStatus":"OK","action":"merged","message":"Gate PASSED for ISSUE-002. Simulated merge of fix/ISSUE-002 to main."}
+{"timestamp":"2026-12-17T03:24:07.734Z","issueKey":"ISSUE-003","branch":"fix/ISSUE-003","gateStatus":"ERROR","action":"reverted","message":"Gate FAILED (ERROR) for ISSUE-003. Simulated revert of branch fix/ISSUE-003."}
+{"timestamp":"2026-12-17T03:24:11.432Z","issueKey":"DEMO-1","branch":"fix/DEMO-1","gateStatus":"OK","action":"merged","message":"Gate PASSED for DEMO-1. Simulated merge of fix/DEMO-1 to main."}
+{"timestamp":"2026-12-17T03:24:11.586Z","issueKey":"ISSUE-001","branch":"fix/ISSUE-001","gateStatus":"OK","action":"merged","message":"Gate PASSED for ISSUE-001. Simulated merge of fix/ISSUE-001 to main."}
+{"timestamp":"2026-12-17T03:24:11.587Z","issueKey":"ISSUE-002","branch":"fix/ISSUE-002","gateStatus":"OK","action":"merged","message":"Gate PASSED for ISSUE-002. Simulated merge of fix/ISSUE-002 to main."}
+{"timestamp":"2026-12-17T03:24:11.587Z","issueKey":"ISSUE-003","branch":"fix/ISSUE-003","gateStatus":"ERROR","action":"reverted","message":"Gate FAILED (ERROR) for ISSUE-003. Simulated revert of branch fix/ISSUE-003."}
+{"timestamp":"2026-12-17T03:24:18.484Z","issueKey":"DEMO-1","branch":"fix/DEMO-1","gateStatus":"OK","action":"merged","message":"Gate PASSED for DEMO-1. Simulated merge of fix/DEMO-1 to main."}

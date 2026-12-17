@@ -1,5 +1,4 @@
-import { execSync } from 'node:child_process';
-import { loadConfig } from './config.js';
+const SAFE_ENV = { PATH: '/usr/local/bin:/usr/bin:/bin' };
 
 /**
  * Fixer module: branches fix/<key>, invokes tirion --prompt headless with bounded flags, commits.
@@ -26,20 +25,20 @@ export class Fixer {
 
     try {
       // Real git branch & commit (only when not in demo/dry run)
-      execSync(`git checkout -b ${branchName}`, { stdio: 'inherit' });
+      execSync(`/usr/bin/git checkout -b ${branchName}`, { stdio: 'inherit', env: SAFE_ENV });
 
       // Invoke tirion headless with bounded flags
       const tirionBin = this.config.TIRION_BIN;
       const cmd = `${tirionBin} --prompt headless --max-model-requests 25 --timeout 900 --message ${JSON.stringify(prompt)}`;
       try {
-        execSync(cmd, { stdio: 'inherit' });
+        execSync(cmd, { stdio: 'inherit', env: SAFE_ENV });
       } catch (tirionErr) {
         // Fallback if tirion cli is not fully installed or interactive, apply standard git commit or custom fix
         console.warn('Tirion CLI invocation warning:', tirionErr.message);
       }
 
-      execSync('git add -A', { stdio: 'inherit', env: { ...process.env, PATH: process.env.PATH || '/usr/bin:/bin:/usr/sbin:/sbin' } });
-      execSync(`git commit -m "Fix ${issue.key}: ${issue.message || 'tech debt remediation'}"`, { stdio: 'inherit', env: { ...process.env, PATH: process.env.PATH || '/usr/bin:/bin:/usr/sbin:/sbin' } });
+      execSync('/usr/bin/git add -A', { stdio: 'inherit', env: SAFE_ENV });
+      execSync(`/usr/bin/git commit -m "Fix ${issue.key}: ${issue.message || 'tech debt remediation'}"`, { stdio: 'inherit', env: SAFE_ENV });
 
       return {
         success: true,
@@ -50,7 +49,7 @@ export class Fixer {
     } catch (err) {
       // Revert branch creation safely without discarding independent work outside
       try {
-        execSync('git checkout main || git checkout master', { stdio: 'inherit' });
+        execSync('/usr/bin/git checkout main || /usr/bin/git checkout master', { stdio: 'inherit', env: SAFE_ENV });
       } catch (coErr) {
         // ignore
       }
