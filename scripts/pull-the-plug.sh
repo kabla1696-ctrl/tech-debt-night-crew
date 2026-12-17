@@ -52,7 +52,7 @@ process.exit(ok && stateOk ? 0 : 1);
 '
 RESULT=$?
 echo "finished: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-if [ "$RESULT" -eq 0 ]; then
+if [[ "$RESULT" -eq 0 ]]; then
   echo "PULL-THE-PLUG PROOF: PASS (killed mid-run, resumed, zero redone work)"
 else
   echo "PULL-THE-PLUG PROOF: FAIL"
