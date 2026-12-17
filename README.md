@@ -13,7 +13,7 @@ change) + **Omega** agents (the crew roles), gated by **SonarQube Cloud**.
 | Claim | Receipt |
 |---|---|
 | SonarQube quality gate on `main` | **PASS** — [SonarCloud project](https://sonarcloud.io/project/overview?id=kabla1696-ctrl_tech-debt-night-crew) (security / reliability / maintainability rating A) |
-| Real fix merged through a PR after gate pass | PR_RECEIPT |
+| Real fix merged through a PR after gate pass | [PR #1](https://github.com/kabla1696-ctrl/tech-debt-night-crew/pull/1) — Tirion fix (session `sess_7b7aa5c4526d257d`), SonarCloud Code Analysis **pass**, merged `c15a0cc` |
 | Gate refusal is real, not theatre | `npm run demo` → Fixed 2, **Refused 1**; refused list in [`runs/morning-report.md`](runs/morning-report.md) |
 | Every decision auditable | [`runs/proof-ledger.jsonl`](runs/proof-ledger.jsonl) — append-only, run id + mode + branch + gate status per line |
 | Pull-the-plug resume, zero redone work | `npm run pull-the-plug` → SIGKILL mid-run, restart, ledger assertions PASS; log in [`runs/pull-the-plug-proof.log`](runs/pull-the-plug-proof.log) |

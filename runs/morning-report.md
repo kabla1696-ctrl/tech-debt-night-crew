@@ -6,7 +6,7 @@ Honest night: the gate refused some work and it was NOT merged. Details below.
 |---|---|---|---|
 | 2 | 1 | 0 | simulated-demo |
 
-Run: `demo-run` · started 2026-12-17T07:11:14.777Z · finished 2026-12-17T07:11:14.780Z
+Run: `demo-run` · started 2026-12-17T07:15:34.045Z · finished 2026-12-17T07:15:34.047Z
 
 ## Fixed and merged (2)
 
