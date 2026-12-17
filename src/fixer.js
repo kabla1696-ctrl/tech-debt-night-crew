@@ -31,6 +31,25 @@ function dirtyPaths() {
   return out.split('\n').filter(Boolean);
 }
 
+function cleanupAfterFailure(branchName, preHead) {
+  try {
+    git(['checkout', 'main'], { stdio: 'inherit' });
+  } catch {
+    // already on main
+  }
+  // Restore dirty paths outside runs and state.json (Tirion leftovers)
+  const dirty = dirtyPaths();
+  if (dirty.length > 0) {
+    git(['checkout', '.', '--', '.', ':!state.json', ':!runs'], { stdio: 'inherit' });
+    git(['clean', '-fd', '--exclude=state.json', '--exclude=runs'], { stdio: 'inherit' });
+  }
+  try {
+    git(['branch', '-D', branchName], { stdio: 'inherit' });
+  } catch {
+    // branch might not exist
+  }
+}
+
 function stageAndCommit(issue) {
   git(['add', '-A', '--', '.', ':!state.json', ':!runs'], { stdio: 'inherit' });
   const subject = `Fix ${issue.key}: ${String(issue.message || 'tech debt remediation').replace(/\s+/g, ' ').slice(0, 100)}`;
