@@ -1,78 +1,105 @@
 # Tech-Debt Night Crew
 
-Autonomous Night Shift hackathon agent crew powered by Tirion + Omega agents for continuous technical debt remediation with rigorous SonarQube quality gate enforcement. Nothing gets merged unless the SonarQube quality gate passes.
+An autonomous night-shift crew that pays down technical debt while you sleep —
+and **refuses to merge anything the SonarQube quality gate has not explicitly
+passed**. Built for the Night Shift hackathon with **Tirion** (every code
+change) + **Omega** agents (the crew roles), gated by **SonarQube Cloud**.
 
-## What & Why
-Tech-debt accumulates silently. Tech-Debt Night Crew operates autonomously overnight, discovering open SonarQube code smells and bugs, prioritizing them by severity and effort, invoking Tirion to craft fixes, and verifying through the SonarQube quality gate before safely merging to `main`.
+> The rule that never bends: no explicit gate **OK**, no merge. Gate errors,
+> timeouts and missing tokens refuse too — the crew fails closed, never open.
 
-## Architecture
+## Proof receipts (check them, don't trust us)
+
+| Claim | Receipt |
+|---|---|
+| SonarQube quality gate on `main` | **PASS** — [SonarCloud project](https://sonarcloud.io/project/overview?id=kabla1696-ctrl_tech-debt-night-crew) (security / reliability / maintainability rating A) |
+| Real fix merged through a PR after gate pass | PR_RECEIPT |
+| Gate refusal is real, not theatre | `npm run demo` → Fixed 2, **Refused 1**; refused list in [`runs/morning-report.md`](runs/morning-report.md) |
+| Every decision auditable | [`runs/proof-ledger.jsonl`](runs/proof-ledger.jsonl) — append-only, run id + mode + branch + gate status per line |
+| Pull-the-plug resume, zero redone work | `npm run pull-the-plug` → SIGKILL mid-run, restart, ledger assertions PASS; log in [`runs/pull-the-plug-proof.log`](runs/pull-the-plug-proof.log) |
+| Tests | `npm test` — 9/9, incl. fail-closed gate and no-redo resume |
+| 6h+ unattended run | Scheduled night of 20→21 Dec (`npm run loop`, heartbeat log); log lands in `runs/` — status is stated honestly until it exists |
+
+## How the crew works
 
 ```
-[ SonarQube Cloud API ]
-         │
-         ▼
-     [ Scout ]  ──(ranks by severity / effort, skips security hotspots)
-         │
-         ▼
-     [ Fixer ]  ──(branches fix/<key>, invokes tirion --prompt headless, commits)
-         │
-         ▼
-[ Gatekeeper ]  ──(polls quality gate; PASS -> merge to main; FAIL -> revert branch)
-         │
-         ▼
-    [ Reporter ] ──(writes runs/<date>.log, morning-report.md, proof-ledger.jsonl)
-         ▲
-         │
-    [ State Manager ] ──(atomic state.json checkpoint, resume, no-redo)
+SonarQube Cloud issues
+        │
+   [ Scout ]      ranks severity ÷ effort, security hotspots excluded
+        │
+   [ Fixer ]      branch fix/<key>, hands the fix to Tirion headless
+                  (bounded: --max-model-requests 12, no subagents)
+        │
+ [ Gatekeeper ]   polls the SonarQube quality gate
+                  OK  → merge to main
+                  anything else → REFUSED, branch kept for a human,
+                                  main untouched, reason in the report
+        │
+  [ Reporter ]    morning report + proof ledger + timestamped run log
+        ▲
+ [ State ]        atomic state.json checkpoint after every issue;
+                  killed runs resume, finished work is never redone
 ```
 
-## Setup
+Omega agent specs for the four roles live in [`omega/`](omega/)
+(`scout`, `fixer`, `gatekeeper`, `reporter`, `crew-orchestrator`).
+Tirion makes every code change; Omega agents coordinate the crew;
+SonarQube decides what is allowed to land. One tool alone cannot do this —
+that is the point.
+
+Safety details judges can verify in code:
+
+- **Fail-closed gate** (`src/sonar.js`): any API error/timeout/missing token
+  returns gate `ERROR`, never `OK`.
+- **No shell, anywhere** (`src/fixer.js`, `src/gatekeeper.js`): `execFile`
+  argument arrays only, sanitized branch names, fixed `PATH` — issue text
+  cannot inject commands.
+- **Dirty-tree refusal**: the Fixer will not sweep unrelated work into a fix
+  commit, and never commits `state.json` / `runs/`.
+- **Demo touches no git and no real state**: isolated demo checkpoint,
+  simulated gate, clearly tagged `simulated-demo` in the ledger.
+
+## Run it
 
 ```bash
 git clone https://github.com/kabla1696-ctrl/tech-debt-night-crew.git
 cd tech-debt-night-crew
 npm install
+npm test            # 9/9
+npm run demo        # offline: Fixed 2 / Refused 1 + morning report
+npm run pull-the-plug   # SIGKILL mid-run, resume, assertions
 ```
 
-## Environment Variables (`.env.example`)
-Copy `.env.example` to `.env` and configure:
-- `SONAR_TOKEN`: SonarQube Cloud API token
-- `SONAR_ORG`: `kabla1696-ctrl`
-- `SONAR_PROJECT`: `kabla1696-ctrl_tech-debt-night-crew`
-- `TIRION_BIN`: Path to tirion binary
-- `MAX_FIXES`: Max fixes per run (default: 5)
-- `POLL_MINUTES`: Polling interval in minutes (default: 30)
-- `DRY_RUN`: Set to `true` for dry-run simulation
+Live mode (needs a SonarQube Cloud token + Tirion on PATH):
 
-## Demo Mode (Fully Offline)
-Run the offline demo showcasing ranking, fix branch simulation, gate PASS, gate FAIL (automatic branch reversion and refusal tracking), proof ledger entries, and morning report generation:
 ```bash
-npm run demo
+cp .env.example .env   # set SONAR_TOKEN; never commit .env
+npm start              # one live cycle
+npm run loop           # unattended: cycle + heartbeat every POLL_MINUTES,
+                       # up to MAX_RUNTIME_MINUTES (default 360 = 6h)
+npm run report         # rebuild morning report from the proof ledger
 ```
 
-## 6h Unattended Run Instructions
-To run autonomously for 6 hours:
-```bash
-MAX_FIXES=10 npm start
-```
-(Operates in a recurring background loop or cron job).
+An empty queue costs no model quota: Tirion is only invoked when the Scout
+finds a fresh issue, and each fix is capped at 12 model requests.
 
-## Pull-the-Plug Resume Test
-To verify state persistence and idempotent resume (no-redo):
-```bash
-./scripts/pull-the-plug.sh
-```
+## Morning report
 
-## SonarCloud Project Link
-[SonarCloud Project Dashboard](https://sonarcloud.io/project/overview?id=kabla1696-ctrl_tech-debt-night-crew)
+[`runs/morning-report.md`](runs/morning-report.md) is written for the human
+with coffee: what merged (with branch + gate verdict), **what the gate
+refused and why**, what needs a human, and where the proof lives. The refused
+list is a feature — a crew that only reports successes is hiding something.
 
-## Rival Differentiation Proof
-While many tech-debt agents blindly apply code edits and merge broken code, Tech-Debt Night Crew differentiates through:
-1. **Never Merge Without Gate Pass**: Strict Gatekeeper enforcement that immediately reverts fix branches on quality gate failure or timeout without polluting `main`.
-2. **Atomic Proof Ledger (`runs/proof-ledger.jsonl`)**: Append-only immutable audit trail recording issue key, branch name, gate status, and timestamp for every decision.
-3. **Robust State Resume & Pull-the-Plug Safety**: Atomic `state.json` checkpoints ensuring interrupted runs never re-attempt completed work.
-4. **Omega + Tirion Synergy**: Standardized Omega agent specifications (`omega/` spec JSONs validated) paired with Tirion headless bounded prompt execution (`--max-model-requests 25 --timeout 900`).
+## Demo
 
-## Honest Limitations
-- Relies on SonarQube Cloud connectivity and token validity for live mode (offline demo fully operational without live token).
-- Complex multi-file refactoring may require human review when gate fails repeatedly.
+3-minute script: [`DEMO.md`](DEMO.md) — gate refusal moment, pull-the-plug
+kill/resume, morning report, proof ledger, SonarCloud gate.
+
+## Honest limitations
+
+- Live issue fetching needs `SONAR_TOKEN`; without it the crew refuses to
+  merge anything (by design) and says so in the report.
+- The 6h unattended log is scheduled for 20→21 Dec and does not exist yet;
+  the loop, heartbeat and checkpointing it relies on are tested today.
+- Complex multi-file refactors that keep failing the gate are handed to a
+  human with the branch kept — the crew would rather refuse than guess.

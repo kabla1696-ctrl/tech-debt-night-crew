@@ -3,3 +3,6 @@ node_modules/
 state.json
 runs/*.log
 !runs/.gitkeep
+!runs/pull-the-plug-proof.log
+runs/.demo-state.json
+*.tmp

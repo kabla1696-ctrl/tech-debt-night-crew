@@ -1,0 +1,38 @@
+=== Pull-the-plug resilience proof ===
+started: 2026-12-17T07:11:14Z  sandbox: /tmp/tmp.C2RLChIMPy
+--- Run 1: start crew, SIGKILL mid-run (after ISSUE-001 checkpoint) ---
+Running Tech-Debt Night Crew in OFFLINE DEMO mode (simulated gate, no git touched)...
+SIGKILL sent to pid 7749 (simulated power loss)
+state checkpoint after kill:
+{
+  "completedKeys": [
+    "ISSUE-001"
+  ],
+  "skippedKeys": [],
+  "inProgressKey": null,
+  "lastRunTimestamp": "2026-12-17T07:11:14.927Z",
+  "history": [
+    {
+      "key": "ISSUE-001",
+      "action": "completed",
+      "timestamp": "2026-12-17T07:11:14.927Z",
+      "branch": "fix/ISSUE-001",
+      "gateStatus": "OK"
+    }
+  ]
+}--- Run 2: restart crew with the same checkpoint ---
+Running Tech-Debt Night Crew in OFFLINE DEMO mode (simulated gate, no git touched)...
+
+DEMO COMPLETE!
+- Fixed: 1
+- Refused (gate said no, nothing merged): 1
+- Needs Human: 0
+Morning report: /tmp/tmp.C2RLChIMPy/runs/morning-report.md
+Proof ledger: /tmp/tmp.C2RLChIMPy/runs/proof-ledger.jsonl
+--- Assertions (from proof ledger, not from console claims) ---
+PASS  ISSUE-001 merged exactly once (no redo after kill)
+PASS  ISSUE-002 merged exactly once (resumed and finished)
+PASS  ISSUE-003 refused exactly once (gate said no)
+PASS  final checkpoint: completed=ISSUE-001,ISSUE-002 refused=ISSUE-003
+finished: 2026-12-17T07:11:15Z
+PULL-THE-PLUG PROOF: PASS (killed mid-run, resumed, zero redone work)

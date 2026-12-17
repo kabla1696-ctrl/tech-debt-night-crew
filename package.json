@@ -6,7 +6,10 @@
   "scripts": {
     "start": "node src/cli.js run",
     "test": "node --test",
-    "demo": "node src/cli.js demo"
+    "demo": "node src/cli.js demo",
+    "loop": "node src/cli.js run --loop",
+    "report": "node src/cli.js report",
+    "pull-the-plug": "bash scripts/pull-the-plug.sh"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.4.2",

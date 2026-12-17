@@ -30,7 +30,7 @@ export class Scout {
 
       queue.push({
         ...issue,
-        key: issue.key || `issue-${Math.random().toString(36).substring(7)}`,
+        key: issue.key || `issue-${queue.length + 1}`,
         score,
         effortMins
       });

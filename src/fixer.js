@@ -1,8 +1,35 @@
-const SAFE_ENV = { PATH: '/usr/local/bin:/usr/bin:/bin' };
+import { execFileSync } from 'node:child_process';
+import process from 'node:process';
+import { loadConfig } from './config.js';
+
+const GIT = '/usr/bin/git';
+// Fixed PATH (Sonar S4036): no writable/world dirs, tirion lives in ~/.local/bin.
+const SAFE_PATH = '/home/nishi/.local/bin:/usr/local/bin:/usr/bin:/bin';
+
+export function branchNameFor(issueKey) {
+  const safe = String(issueKey || 'issue').replace(/[^A-Za-z0-9._-]/g, '-').slice(0, 80);
+  return `fix/${safe}`;
+}
+
+function git(args, options = {}) {
+  return execFileSync(GIT, args, {
+    encoding: 'utf8',
+    env: { PATH: SAFE_PATH, HOME: process.env.HOME || '/home/nishi' },
+    ...options
+  });
+}
+
+function dirtyPaths() {
+  const out = git(['status', '--porcelain', '--', '.', ':!state.json', ':!runs']);
+  return out.split('\n').filter(Boolean);
+}
 
 /**
- * Fixer module: branches fix/<key>, invokes tirion --prompt headless with bounded flags, commits.
- * In DRY_RUN or simulation mode, simulates branch/commit without real git modifications.
+ * Fixer: creates fix/<key>, hands the fix to Tirion headless with a bounded
+ * prompt (--max-model-requests caps Gemini quota), commits only if Tirion
+ * actually changed something. No shell anywhere: every command is execFile
+ * with an argument array, so issue text can never inject commands.
+ * In DRY_RUN / simulation it touches no git state at all.
  */
 export class Fixer {
   constructor(config = loadConfig()) {
@@ -10,11 +37,16 @@ export class Fixer {
   }
 
   async fixIssue(issue, simulated = false) {
-    const branchName = `fix/${issue.key || 'issue'}`;
-    const prompt = `Fix SonarQube issue ${issue.key}: ${issue.message || 'Remediate code smell or bug'} in component ${issue.component || 'codebase'}. Keep code clean, no unused vars, use strict equality ===.`;
+    const branchName = branchNameFor(issue.key);
+    const prompt = [
+      `Fix exactly one SonarQube issue and nothing else.`,
+      `Issue ${issue.key}: ${issue.message || 'Remediate code smell or bug'}`,
+      `Component: ${issue.component || 'codebase'}.`,
+      `Make the smallest correct change, keep style clean, no unused variables, strict equality ===.`,
+      `Do not run git commands; the crew commits and gates your change.`
+    ].join(' ');
 
     if (this.config.DRY_RUN || simulated) {
-      // Simulate fixer action
       return {
         success: true,
         branch: branchName,
@@ -24,40 +56,63 @@ export class Fixer {
     }
 
     try {
-      // Real git branch & commit (only when not in demo/dry run)
-      execSync(`/usr/bin/git checkout -b ${branchName}`, { stdio: 'inherit', env: SAFE_ENV });
-
-      // Invoke tirion headless with bounded flags
-      const tirionBin = this.config.TIRION_BIN;
-      const cmd = `${tirionBin} --prompt headless --max-model-requests 25 --timeout 900 --message ${JSON.stringify(prompt)}`;
-      try {
-        execSync(cmd, { stdio: 'inherit', env: SAFE_ENV });
-      } catch (tirionErr) {
-        // Fallback if tirion cli is not fully installed or interactive, apply standard git commit or custom fix
-        console.warn('Tirion CLI invocation warning:', tirionErr.message);
+      const dirty = dirtyPaths();
+      if (dirty.length > 0) {
+        return {
+          success: false,
+          branch: branchName,
+          error: `Working tree not clean (${dirty.length} path(s)); refusing to sweep unrelated work into a fix commit`
+        };
       }
 
-      execSync('/usr/bin/git add -A', { stdio: 'inherit', env: SAFE_ENV });
-      execSync(`/usr/bin/git commit -m "Fix ${issue.key}: ${issue.message || 'tech debt remediation'}"`, { stdio: 'inherit', env: SAFE_ENV });
+      git(['checkout', '-b', branchName], { stdio: 'inherit' });
+
+      try {
+        execFileSync(this.config.TIRION_BIN, [
+          '--prompt', prompt,
+          '--max-model-requests', '12',
+          '--no-subagents'
+        ], {
+          stdio: 'inherit',
+          timeout: 900_000,
+          env: { PATH: SAFE_PATH, HOME: process.env.HOME || '/home/nishi' }
+        });
+      } catch (tirionErr) {
+        git(['checkout', 'main'], { stdio: 'inherit' });
+        return {
+          success: false,
+          branch: branchName,
+          error: `Tirion invocation failed: ${tirionErr.message}`
+        };
+      }
+
+      if (dirtyPaths().length === 0) {
+        git(['checkout', 'main'], { stdio: 'inherit' });
+        git(['branch', '-D', branchName], { stdio: 'inherit' });
+        return {
+          success: false,
+          branch: branchName,
+          error: 'Tirion produced no changes; nothing to gate or merge'
+        };
+      }
+
+      git(['add', '-A', '--', '.', ':!state.json', ':!runs'], { stdio: 'inherit' });
+      const subject = `Fix ${issue.key}: ${String(issue.message || 'tech debt remediation').replace(/\s+/g, ' ').slice(0, 100)}`;
+      git(['commit', '-m', subject], { stdio: 'inherit' });
 
       return {
         success: true,
         branch: branchName,
         simulated: false,
-        message: `Successfully fixed ${issue.key} on branch ${branchName}`
+        message: `Tirion fixed ${issue.key} on branch ${branchName}`
       };
     } catch (err) {
-      // Revert branch creation safely without discarding independent work outside
       try {
-        execSync('/usr/bin/git checkout main || /usr/bin/git checkout master', { stdio: 'inherit', env: SAFE_ENV });
-      } catch (coErr) {
-        // ignore
+        git(['checkout', 'main'], { stdio: 'inherit' });
+      } catch {
+        // already on main or branch never created
       }
-      return {
-        success: false,
-        branch: branchName,
-        error: err.message
-      };
+      return { success: false, branch: branchName, error: err.message };
     }
   }
 }
