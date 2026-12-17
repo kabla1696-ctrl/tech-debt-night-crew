@@ -3,14 +3,11 @@
  * Excluded from tests, contains Sonar-detectable issues.
  */
 
-// Issue 1: Unused variable
-const unusedConfig = { timeout: 5000, retries: 3 };
-
 export function calculateTotal(items) {
   let total = 0;
   for (let i = 0; i < items.length; i++) {
     // Issue 2: == instead of ===
-    if (items[i].status == 'active') {
+    if (items[i].status === 'active') {
       total += items[i].price;
     }
   }
