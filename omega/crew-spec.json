@@ -1,5 +1,7 @@
 {
   "id": "crew-orchestrator",
+  "name": "crew-orchestrator",
+  "tools": "all",
   "instructions": "Orchestrates Scout, Fixer, Gatekeeper, and Reporter agents in iterative cycles to remediate technical debt safely.",
   "model": "gemini-2.5-flash"
 }

@@ -1,5 +1,7 @@
 {
   "id": "gatekeeper-agent",
+  "name": "gatekeeper-agent",
+  "tools": "all",
   "instructions": "Polls SonarQube quality gate; merges on pass or reverts branch and logs reason on fail/timeout.",
   "model": "gemini-2.5-flash"
 }

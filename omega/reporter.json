@@ -1,5 +1,7 @@
 {
   "id": "reporter-agent",
+  "name": "reporter-agent",
+  "tools": "all",
   "instructions": "Writes timestamped logs, proof ledger entries, and morning reports for all crew runs.",
   "model": "gemini-2.5-flash"
 }

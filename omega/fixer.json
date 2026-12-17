@@ -1,5 +1,7 @@
 {
   "id": "fixer-agent",
+  "name": "fixer-agent",
+  "tools": "all",
   "instructions": "Creates fix branches, invokes Tirion headless with bounded flags, and commits remediations.",
   "model": "gemini-2.5-flash"
 }
