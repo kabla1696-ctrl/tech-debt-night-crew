@@ -3,7 +3,13 @@ import path from 'node:path';
 import { chainEntry } from './receipts.js';
 
 function clean(text) {
-  return String(text ?? '').replace(/\|/g, '\\|').replace(/[ \t]*\n[ \t]*/g, ' ').trim();
+  const str = String(text ?? '');
+  const escaped = str.replace(/\|/g, '\\|');
+  return escaped
+    .split(/\r?\n/)
+    .map(line => line.replace(/[ \t]+/g, ' ').trim())
+    .filter(Boolean)
+    .join(' ');
 }
 
 /**

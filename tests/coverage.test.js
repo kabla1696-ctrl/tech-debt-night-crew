@@ -184,3 +184,26 @@ test('Reporter reportFromLedger parses merged, refused/reverted, and needs-human
   assert.ok(content.includes('ISSUE-3'));
   assert.ok(content.includes('run-alpha'));
 });
+
+test('generateMorningReport output contains no raw newline inside a table cell when an issue message contains newlines, tabs and a pipe character, and that the pipe is escaped', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tdnc-'));
+  const runsDir = path.join(tmpDir, 'runs');
+  const reporter = new Reporter(runsDir);
+  const results = {
+    fixed: [
+      {
+        key: 'ISSUE-99',
+        message: 'Line 1\twith tab\nLine 2 with | pipe\nLine 3',
+        branch: 'fix/ISSUE-99',
+        gateStatus: 'OK'
+      }
+    ]
+  };
+  const reportPath = reporter.generateMorningReport(results);
+  const report = fs.readFileSync(reportPath, 'utf8');
+  const fixedDataLine = report.split('\n').find(l => l.includes('ISSUE-99'));
+  assert.ok(fixedDataLine, 'Should find table row for ISSUE-99');
+  assert.ok(!fixedDataLine.includes('\n'), 'Table row should not contain raw newlines');
+  assert.ok(fixedDataLine.includes('\\|'), 'Pipe characters should be escaped');
+});
+
