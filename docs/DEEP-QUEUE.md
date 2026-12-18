@@ -16,6 +16,8 @@ To preview the manifest without writing to disk:
 npm run seed:deep-queue
 ```
 
+*Note on SonarQube CPD:* `scripts/seed-deep-queue.mjs` is excluded from copy-paste detection (`sonar.cpd.exclusions`) because its six target-module templates are intentionally similar seed code, while remaining fully analyzed for issues.
+
 ---
 
 ## 3. Gate-Check & Branch Integration
