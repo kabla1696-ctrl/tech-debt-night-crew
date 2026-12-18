@@ -1,0 +1,8 @@
+[2026-12-17T22:18:10.520Z] Starting Tech-Debt Night Crew cycle (live)
+[2026-12-17T22:18:10.524Z] Omega orchestrator briefing via runAgent (model echo, trace trace_94777f22-e1ca-46bf-b023-3d089defa041)
+[2026-12-17T22:18:10.928Z] Scout ranked 3 issues (security hotspots excluded)
+[2026-12-17T22:18:10.930Z] Skipping already processed issue AaKDA5fldvC7M8G3D1wy (state resume check, no-redo)
+[2026-12-17T22:18:10.933Z] Skipping already processed issue AaKC25OEOV2USCWVXpgp (state resume check, no-redo)
+[2026-12-17T22:18:10.939Z] Skipping already processed issue AaKC25MoOV2USCWVXpgo (state resume check, no-redo)
+[2026-12-17T22:18:10.945Z] Cycle complete. Fixed: 0, Refused: 0, Needs Human: 0
+[2026-12-17T22:18:10.952Z] Omega workflow workflow_run_7db81642-fe5c-489e-97b9-934795ed2ee8 succeeded (trace trace_821036cf-da04-45ce-89e0-bbb0ae4afecd, 6 checkpoints)

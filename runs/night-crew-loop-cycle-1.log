@@ -1,0 +1,48 @@
+[2026-12-17T15:55:32.987Z] Starting Tech-Debt Night Crew cycle (live)
+[2026-12-17T15:55:33.032Z] Omega orchestrator briefing via runAgent (model echo, trace trace_003b8dd7-c69f-42e4-a9e6-e5f272504e43)
+[2026-12-17T15:55:33.049Z] Failed to fetch SonarQube issues: No SONAR_TOKEN provided
+[2026-12-17T15:55:33.052Z] Cycle complete. Fixed: 0, Refused: 0, Needs Human: 0
+[2026-12-17T15:55:33.054Z] Omega workflow workflow_run_69a6f844-ddb3-4607-91e8-a804920b7d05 succeeded (trace trace_53fd9133-804a-4830-8c28-330b5a82cbd4, 6 checkpoints)
+[2026-12-17T16:18:38.714Z] Starting Tech-Debt Night Crew cycle (live)
+[2026-12-17T16:18:38.774Z] Omega orchestrator briefing via runAgent (model echo, trace trace_73f06283-047a-4c59-a59b-d5ddfe684c29)
+[2026-12-17T16:18:39.163Z] Scout ranked 3 issues (security hotspots excluded)
+[2026-12-17T16:18:39.170Z] Processing issue AaKDA5fldvC7M8G3D1wy [severity: MAJOR, score: 10.00]
+[2026-12-17T16:18:51.048Z] Processing issue AaKC25OEOV2USCWVXpgp [severity: MAJOR, score: 10.00]
+[2026-12-17T16:19:21.092Z] Processing issue AaKC25MoOV2USCWVXpgo [severity: MAJOR, score: 2.50]
+[2026-12-17T16:19:38.337Z] Cycle complete. Fixed: 0, Refused: 0, Needs Human: 3
+[2026-12-17T16:19:38.348Z] Omega workflow workflow_run_3d443eb0-f0e0-449f-98ae-8073ae3287ca succeeded (trace trace_83e3dfcb-e6d8-41c7-9843-50a06534b3af, 6 checkpoints)
+[2026-12-17T16:35:01.931Z] Starting Tech-Debt Night Crew cycle (live)
+[2026-12-17T16:35:01.976Z] Omega orchestrator briefing via runAgent (model echo, trace trace_400b4f14-ba12-4491-a37d-2299cd9cf931)
+[2026-12-17T16:35:02.387Z] Scout ranked 3 issues (security hotspots excluded)
+[2026-12-17T16:35:02.394Z] Skipping already processed issue AaKDA5fldvC7M8G3D1wy (state resume check, no-redo)
+[2026-12-17T16:35:02.402Z] Skipping already processed issue AaKC25OEOV2USCWVXpgp (state resume check, no-redo)
+[2026-12-17T16:35:02.412Z] Skipping already processed issue AaKC25MoOV2USCWVXpgo (state resume check, no-redo)
+[2026-12-17T16:35:02.428Z] Cycle complete. Fixed: 0, Refused: 0, Needs Human: 0
+[2026-12-17T16:35:02.441Z] Omega workflow workflow_run_5c112fb8-4356-45e0-b446-b55c9786c547 succeeded (trace trace_1147743f-08fd-4158-9ef9-ff392c1b60c9, 6 checkpoints)
+[2026-12-17T16:36:40.840Z] Starting Tech-Debt Night Crew cycle (live)
+[2026-12-17T16:36:40.888Z] Omega orchestrator briefing via runAgent (model echo, trace trace_e5b5600c-da2c-4e5e-8166-02f6805bb77a)
+[2026-12-17T16:36:41.412Z] Scout ranked 3 issues (security hotspots excluded)
+[2026-12-17T16:36:41.420Z] Processing issue AaKDA5fldvC7M8G3D1wy [severity: MAJOR, score: 10.00]
+[2026-12-17T16:36:50.903Z] Processing issue AaKC25OEOV2USCWVXpgp [severity: MAJOR, score: 10.00]
+[2026-12-17T16:36:50.922Z] Processing issue AaKC25MoOV2USCWVXpgo [severity: MAJOR, score: 2.50]
+[2026-12-17T16:36:50.948Z] Cycle complete. Fixed: 0, Refused: 0, Needs Human: 3
+[2026-12-17T16:36:50.963Z] Omega workflow workflow_run_96b7ffa9-60c1-4ce2-84d5-ec69c982c3e4 succeeded (trace trace_ee2bf51b-b64e-4662-a932-a87a9d8a54eb, 6 checkpoints)
+[2026-12-17T16:47:23.333Z] Starting Tech-Debt Night Crew cycle (live)
+[2026-12-17T16:47:23.378Z] Omega orchestrator briefing via runAgent (model echo, trace trace_f13fce92-54a2-40db-adf2-a70974b6bbbf)
+[2026-12-17T16:47:23.763Z] Scout ranked 3 issues (security hotspots excluded)
+[2026-12-17T16:47:23.769Z] Processing issue AaKDA5fldvC7M8G3D1wy [severity: MAJOR, score: 10.00]
+[2026-12-17T16:47:23.798Z] Processing issue AaKC25OEOV2USCWVXpgp [severity: MAJOR, score: 10.00]
+[2026-12-17T16:47:47.825Z] Processing issue AaKC25MoOV2USCWVXpgo [severity: MAJOR, score: 2.50]
+[2026-12-17T16:47:47.849Z] Cycle complete. Fixed: 0, Refused: 0, Needs Human: 3
+[2026-12-17T16:47:47.863Z] Omega workflow workflow_run_7bb70fcf-bcf4-49d0-899a-5f4f9c935dab succeeded (trace trace_dd62c196-ab2e-44b3-af3f-c52580dcaba0, 6 checkpoints)
+[2026-12-17T16:53:55.434Z] Starting Tech-Debt Night Crew cycle (live)
+[2026-12-17T16:53:55.479Z] Omega orchestrator briefing via runAgent (model echo, trace trace_1163694f-eb18-428d-8f81-10686821e225)
+[2026-12-17T16:53:55.874Z] Scout ranked 3 issues (security hotspots excluded)
+[2026-12-17T16:53:55.881Z] Processing issue AaKDA5fldvC7M8G3D1wy [severity: MAJOR, score: 10.00]
+[2026-12-17T16:54:09.356Z] Gate PASSED. Merged fix/AaKDA5fldvC7M8G3D1wy to main.
+[2026-12-17T16:54:09.366Z] Processing issue AaKC25OEOV2USCWVXpgp [severity: MAJOR, score: 10.00]
+[2026-12-17T16:55:04.376Z] Gate PASSED. Merged fix/AaKC25OEOV2USCWVXpgp to main.
+[2026-12-17T16:55:04.384Z] Processing issue AaKC25MoOV2USCWVXpgo [severity: MAJOR, score: 2.50]
+[2026-12-17T16:55:51.037Z] Gate PASSED. Merged fix/AaKC25MoOV2USCWVXpgo to main.
+[2026-12-17T16:55:51.053Z] Cycle complete. Fixed: 3, Refused: 0, Needs Human: 0
+[2026-12-17T16:55:51.067Z] Omega workflow workflow_run_57649920-729f-45b9-9496-380a0ecd7fef succeeded (trace trace_808c5beb-ef31-4623-a580-635d724b827e, 6 checkpoints)

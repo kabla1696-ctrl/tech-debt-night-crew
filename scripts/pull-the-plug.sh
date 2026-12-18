@@ -23,7 +23,7 @@ PID=$!
 # Wait until ISSUE-001 is checkpointed (Omega workflow startup time varies),
 # then SIGKILL mid-run while the step delay holds the crew between issues.
 for _ in $(seq 1 150); do
-  if [ -f "$STATE_FILE" ] && grep -q '"ISSUE-001"' "$STATE_FILE"; then break; fi
+  if [[ -f "$STATE_FILE" ]] && grep -q '"ISSUE-001"' "$STATE_FILE"; then break; fi
   sleep 0.1
 done
 kill -9 "$PID" 2>/dev/null
@@ -52,7 +52,7 @@ process.exit(ok && stateOk ? 0 : 1);
 '
 RESULT=$?
 echo "finished: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-if [ "$RESULT" -eq 0 ]; then
+if [[ "$RESULT" -eq 0 ]]; then
   echo "PULL-THE-PLUG PROOF: PASS (killed mid-run, resumed, zero redone work)"
 else
   echo "PULL-THE-PLUG PROOF: FAIL"
