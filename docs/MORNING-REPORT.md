@@ -8,7 +8,7 @@ Clean night: everything the crew touched passed the gate.
 |---|---|---|---|---|---|
 | 3 | 0 | 0 | 17 | 420 min | live |
 
-Run: `night-crew-loop` · started 2026-12-17 16:53Z · finished 2026-12-18 00:00Z
+Run: `night-crew-loop` · started 2026-12-17 16:53Z · finished 2026-12-17 23:53Z
 
 ## What went wrong (honest first)
 

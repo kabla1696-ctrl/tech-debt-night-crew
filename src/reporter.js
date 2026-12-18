@@ -97,7 +97,7 @@ export class Reporter {
             link = `[PR](${fUrl})`;
           } else if (f.branch) {
             const cleanBranch = clean(f.branch);
-            const encodedBranch = encodeURIComponent(cleanBranch);
+            const encodedBranch = cleanBranch.split('/').map(encodeURIComponent).join('/');
             link = `[branch](${repoUrl}/tree/${encodedBranch})`;
           }
           return `| ${clean(f.key)} | ${clean(f.message || 'Fixed')} | ${link} | \`${clean(f.gateStatus || 'OK')}\` |`;

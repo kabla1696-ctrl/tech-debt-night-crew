@@ -67,7 +67,7 @@ test('Morning Report v2: Branch link built correctly, unsafe URLs (javascript:) 
 
   assert.match(content, /\[PR\]\(https:\/\/github\.com\/kabla1696-ctrl\/tech-debt-night-crew\/pull\/12\)/);
   assert.doesNotMatch(content, /javascript:/);
-  assert.match(content, /\[branch\]\(https:\/\/github\.com\/kabla1696-ctrl\/tech-debt-night-crew\/tree\/fix%2Ffoo%2520bar\)/);
+  assert.match(content, /\[branch\]\(https:\/\/github\.com\/kabla1696-ctrl\/tech-debt-night-crew\/tree\/fix\/foo%20bar\)/);
   assert.match(content, /\[branch\]\(https:\/\/github\.com\/kabla1696-ctrl\/tech-debt-night-crew\/tree\/fix\/branch%20name\)/);
 });
 
