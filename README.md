@@ -18,7 +18,7 @@ change) + **Omega** agents (the crew roles), gated by **SonarQube Cloud**.
 | Every decision auditable | [`runs/proof-ledger.jsonl`](runs/proof-ledger.jsonl) — append-only, run id + mode + branch + gate status per line |
 | Pull-the-plug resume, zero redone work | `npm run pull-the-plug` → SIGKILL mid-run, restart, ledger assertions PASS; log in [`runs/pull-the-plug-proof.log`](runs/pull-the-plug-proof.log) |
 | Tests | `npm test` — 58/58, incl. fail-closed gate (ERROR/WARN/NONE/timeout/no-token all refuse), gate polling, corrupt-checkpoint resume, no-redo loop, and Omega runtime invocation (`tests/omega-runtime.test.js`) |
-| Adversarial Gate Gauntlet | 6/6 refused — `npm run gauntlet` ([`docs/GAUNTLET.md`](docs/GAUNTLET.md)) |
+| Morning Report v2 (real 17–18 Dec run) | [`docs/MORNING-REPORT.md`](docs/MORNING-REPORT.md) — TL;DR, honest-first (empty cycles 2–17), fixed issues with links, proof ledger & heartbeat log |
 | Hash-linked receipts | `npm run verify-receipts` — tamper-evident cryptographic proof ledger |
 | Judge Replay Pack | One command: `npm run judge-replay` → [`runs/judge-replay-verdict.json`](runs/judge-replay-verdict.json), 7/7 PASS |
 | Loop mechanics for the 6h run (short proof) | `npm run dry-run` — 9s, 5 cycles, heartbeat every cycle, checkpoint + no-redo assertions PASS; transcript in [`runs/dry-run-readiness-proof.log`](runs/dry-run-readiness-proof.log). **Honestly labelled: this is not the 6h run** |
