@@ -2,134 +2,68 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const QUEUE = [
-  {
-    id: 'DQ-01',
-    file: 'billing.js',
-    pattern: 'var-instead-of-const',
+const PATTERNS = {
+  'var-instead-of-const': {
     description: 'Use of var instead of let or const',
     expectedFix: 'Replace var with const or let'
   },
-  {
-    id: 'DQ-02',
-    file: 'billing.js',
-    pattern: 'loose-equality',
+  'loose-equality': {
     description: 'Use of loose equality operator == instead of ===',
     expectedFix: 'Replace == with ==='
   },
-  {
-    id: 'DQ-03',
-    file: 'billing.js',
-    pattern: 'unused-variable',
+  'unused-variable': {
     description: 'Unused local variable declared inside function',
     expectedFix: 'Remove unused variable'
   },
-  {
-    id: 'DQ-04',
-    file: 'inventory.js',
-    pattern: 'var-instead-of-const',
-    description: 'Use of var instead of let or const',
-    expectedFix: 'Replace var with const or let'
+  'useless-assignment': {
+    description: 'Useless local variable assignment that is never read',
+    expectedFix: 'Remove redundant assignment'
   },
-  {
-    id: 'DQ-05',
-    file: 'inventory.js',
-    pattern: 'loose-equality',
-    description: 'Use of loose equality operator == instead of ===',
-    expectedFix: 'Replace == with ==='
+  'nested-ternary': {
+    description: 'Nested ternary operator makes code hard to read',
+    expectedFix: 'Flatten nested ternary into standard conditional'
   },
-  {
-    id: 'DQ-06',
-    file: 'inventory.js',
-    pattern: 'unused-variable',
-    description: 'Unused local variable declared inside function',
-    expectedFix: 'Remove unused variable'
+  'duplicated-string-literal': {
+    description: 'Duplicated string literal repeated across module',
+    expectedFix: 'Extract string literal into constant'
   },
-  {
-    id: 'DQ-07',
-    file: 'notifications.js',
-    pattern: 'var-instead-of-const',
-    description: 'Use of var instead of let or const',
-    expectedFix: 'Replace var with const or let'
+  'prefer-const': {
+    description: 'Identifier is never reassigned; use const instead of let',
+    expectedFix: 'Change let to const'
   },
-  {
-    id: 'DQ-08',
-    file: 'notifications.js',
-    pattern: 'loose-equality',
-    description: 'Use of loose equality operator == instead of ===',
-    expectedFix: 'Replace == with ==='
+  'empty-function': {
+    description: 'Empty function body without implementation or comment',
+    expectedFix: 'Add implementation or comment to function body'
   },
-  {
-    id: 'DQ-09',
-    file: 'notifications.js',
-    pattern: 'unused-variable',
-    description: 'Unused local variable declared inside function',
-    expectedFix: 'Remove unused variable'
-  },
-  {
-    id: 'DQ-10',
-    file: 'reports.js',
-    pattern: 'var-instead-of-const',
-    description: 'Use of var instead of let or const',
-    expectedFix: 'Replace var with const or let'
-  },
-  {
-    id: 'DQ-11',
-    file: 'reports.js',
-    pattern: 'loose-equality',
-    description: 'Use of loose equality operator == instead of ===',
-    expectedFix: 'Replace == with ==='
-  },
-  {
-    id: 'DQ-12',
-    file: 'reports.js',
-    pattern: 'unused-variable',
-    description: 'Unused local variable declared inside function',
-    expectedFix: 'Remove unused variable'
-  },
-  {
-    id: 'DQ-13',
-    file: 'sessions.js',
-    pattern: 'var-instead-of-const',
-    description: 'Use of var instead of let or const',
-    expectedFix: 'Replace var with const or let'
-  },
-  {
-    id: 'DQ-14',
-    file: 'sessions.js',
-    pattern: 'loose-equality',
-    description: 'Use of loose equality operator == instead of ===',
-    expectedFix: 'Replace == with ==='
-  },
-  {
-    id: 'DQ-15',
-    file: 'sessions.js',
-    pattern: 'unused-variable',
-    description: 'Unused local variable declared inside function',
-    expectedFix: 'Remove unused variable'
-  },
-  {
-    id: 'DQ-16',
-    file: 'pricing.js',
-    pattern: 'var-instead-of-const',
-    description: 'Use of var instead of let or const',
-    expectedFix: 'Replace var with const or let'
-  },
-  {
-    id: 'DQ-17',
-    file: 'pricing.js',
-    pattern: 'loose-equality',
-    description: 'Use of loose equality operator == instead of ===',
-    expectedFix: 'Replace == with ==='
-  },
-  {
-    id: 'DQ-18',
-    file: 'pricing.js',
-    pattern: 'unused-variable',
-    description: 'Unused local variable declared inside function',
-    expectedFix: 'Remove unused variable'
+  'redundant-boolean-literal': {
+    description: 'Redundant comparison against boolean literal',
+    expectedFix: 'Simplify boolean expression'
   }
+};
+
+const MODULES_DEF = [
+  ['billing.js', 'billing', ['var-instead-of-const', 'loose-equality', 'unused-variable']],
+  ['inventory.js', 'inventory', ['useless-assignment', 'nested-ternary', 'duplicated-string-literal']],
+  ['notifications.js', 'notifications', ['prefer-const', 'empty-function', 'redundant-boolean-literal']],
+  ['reports.js', 'reports', ['var-instead-of-const', 'loose-equality', 'useless-assignment']],
+  ['sessions.js', 'sessions', ['unused-variable', 'nested-ternary', 'prefer-const']],
+  ['pricing.js', 'pricing', ['duplicated-string-literal', 'empty-function', 'redundant-boolean-literal']]
 ];
+
+export const QUEUE = MODULES_DEF.flatMap(([file, , patterns], modIdx) =>
+  patterns.map((pattern, patIdx) => {
+    const seq = modIdx * 3 + patIdx + 1;
+    const id = `DQ-${String(seq).padStart(2, '0')}`;
+    const pMeta = PATTERNS[pattern];
+    return {
+      id,
+      file,
+      pattern,
+      description: pMeta.description,
+      expectedFix: pMeta.expectedFix
+    };
+  })
+);
 
 export function buildManifest() {
   const modules = [...new Set(QUEUE.map(e => e.file))];
@@ -142,106 +76,51 @@ export function buildManifest() {
 }
 
 export function moduleSource(file) {
-  switch (file) {
-    case 'billing.js':
-      return `export function calculateBilling(items, taxRate) {
-  var total = 0;
-  var unusedLegacyVar = 42;
-  for (const item of items) {
-    if (item.status == 'active') {
-      total += item.price * (1 + (taxRate || 0));
+  const modTuple = MODULES_DEF.find(m => m[0] === file);
+  if (!modTuple) {
+    throw new Error('Unknown module file: ' + file);
+  }
+  const [, , patterns] = modTuple;
+  const has = p => patterns.includes(p);
+
+  // Modular code fragments keyed by pattern presence in the file's trio
+  const varLine = has('var-instead-of-const') ? '  var total = 0;' : '  const total = 0;';
+  const looseEq = has('loose-equality') ? "if (item.status == 'active')" : "if (item.status === 'active')";
+  const unusedVar = has('unused-variable') ? '  const legacyCode = 999;' : '';
+  const uselessAssign = has('useless-assignment') ? '  let ref = 0;\n  ref = 1;' : '  let ref = 1;';
+  const nestedTernary = has('nested-ternary') ? '  const tierVal = amount > 100 ? (vip ? 20 : 10) : 0;' : '  const tierVal = amount > 100 ? 10 : 0;';
+  const dupStr = has('duplicated-string-literal') ? '  const s1 = "approved";\n  const s2 = "approved";\n  const s3 = "approved";' : '  const statusMsg = "approved";';
+  const preferConstLet = has('prefer-const') ? '  let retryLimit = 3;\n  return retryLimit;' : '  const retryLimit = 3;\n  return retryLimit;';
+  const emptyFn = has('empty-function') ? 'export function auditLog() {}' : 'export function auditLog(msg) { return msg; }';
+  const redBool = has('redundant-boolean-literal') ? '  return active == true;' : '  return Boolean(active);';
+
+  return `// Generated module for ${file}
+export function processDomainData(input) {
+${varLine}
+${unusedVar}
+${uselessAssign}
+  if (!input) return 0;
+  for (const item of (input.items || [])) {
+    ${looseEq} {
+      total += (item.price || 1);
     }
   }
-  return Number(total.toFixed(2));
+  return total;
 }
 
-export function validateInvoice(invoice) {
-  if (!invoice) return false;
-  return invoice.amount > 0 && invoice.status == 'approved';
-}
-`;
-    case 'inventory.js':
-      return `export function checkStock(inventory, sku) {
-  var count = 0;
-  var debugFlag = true;
-  for (const item of inventory) {
-    if (item.sku == sku) {
-      count += item.qty;
-    }
-  }
-  return count;
+export function evaluateMetrics(amount, vip) {
+${nestedTernary}
+${dupStr}
+  return tierVal;
 }
 
-export function reserveItem(item, quantity) {
-  if (!item) return false;
-  return item.qty >= quantity && item.status == 'available';
-}
-`;
-    case 'notifications.js':
-      return `export function formatNotification(user, message) {
-  var prefix = 'ALERT: ';
-  var templateId = 101;
-  if (user.role == 'admin') {
-    return prefix + message;
-  }
-  return message;
+export function verifyState(active) {
+${preferConstLet}
+${redBool}
 }
 
-export function sendAlert(user, alert) {
-  if (!user || !alert) return false;
-  return user.active == true;
-}
+${emptyFn}
 `;
-    case 'reports.js':
-      return `export function summarizeReport(records) {
-  var sum = 0;
-  var legacyCounter = 99;
-  for (const r of records) {
-    if (r.type == 'sales') {
-      sum += r.value;
-    }
-  }
-  return sum;
-}
-
-export function validateReport(report) {
-  if (!report) return false;
-  return report.status == 'ready';
-}
-`;
-    case 'sessions.js':
-      return `export function validateSession(session) {
-  var timeout = 3600;
-  var oldToken = 'xyz';
-  if (!session) return false;
-  return session.active == true && session.duration < timeout;
-}
-
-export function refreshSession(session) {
-  if (!session) return null;
-  return { ...session, refreshed: true };
-}
-`;
-    case 'pricing.js':
-      return `export function calculateDiscount(price, tier) {
-  var discount = 0;
-  var baseFee = 5;
-  if (tier == 'gold') {
-    discount = price * 0.2;
-  } else {
-    discount = price * 0.05;
-  }
-  return Math.max(0, price - discount);
-}
-
-export function validatePricing(pricing) {
-  if (!pricing) return false;
-  return pricing.currency == 'USD';
-}
-`;
-    default:
-      throw new Error('Unknown module file: ' + file);
-  }
 }
 
 export function writeQueue(dir, force = false) {
