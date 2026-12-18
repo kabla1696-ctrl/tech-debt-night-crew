@@ -58,8 +58,9 @@ test('Sonar gate check FAILS CLOSED without a token (never invents a pass)', asy
 
 test('Gatekeeper live path refuses when the gate cannot be verified', async () => {
   const stubSonar = { getQualityGateStatus: async () => ({ status: 'ERROR', error: 'No SONAR_TOKEN provided' }) };
+  const repoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'night-crew-repo-'));
   const gatekeeper = new Gatekeeper(
-    { DRY_RUN: false, SONAR_PROJECT: 'x', GATE_POLL_ATTEMPTS: 3, GATE_POLL_SECONDS: 0 },
+    { DRY_RUN: false, SONAR_PROJECT: 'x', GATE_POLL_ATTEMPTS: 3, GATE_POLL_SECONDS: 0, REPO_DIR: repoDir },
     stubSonar
   );
   const result = await gatekeeper.evaluateAndMerge({ key: 'I9' }, 'fix/I9', false);

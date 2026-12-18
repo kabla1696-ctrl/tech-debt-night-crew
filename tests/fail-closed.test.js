@@ -16,7 +16,7 @@ function sandbox() {
   return { dir, stateFile: path.join(dir, 'state.json'), runsDir: path.join(dir, 'runs') };
 }
 
-const LIVE = { DRY_RUN: false, SONAR_PROJECT: 'x', GATE_POLL_ATTEMPTS: 3, GATE_POLL_SECONDS: 0 };
+const LIVE = { DRY_RUN: false, SONAR_PROJECT: 'x', GATE_POLL_ATTEMPTS: 3, GATE_POLL_SECONDS: 0, REPO_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'night-crew-repo-')) };
 
 test('Gatekeeper live path refuses WARN and NONE, not just ERROR', async () => {
   for (const status of ['WARN', 'NONE', 'ERROR']) {
@@ -120,12 +120,12 @@ test('Sonar client fails closed on missing status and on API exceptions', async 
 });
 
 test('Live cycle with unreachable Sonar merges nothing and still reports', async () => {
-  const { stateFile, runsDir } = sandbox();
+  const { dir, stateFile, runsDir } = sandbox();
   const sonar = {
     searchOpenIssues: async () => { throw new Error('No SONAR_TOKEN provided'); },
     getQualityGateStatus: async () => ({ status: 'ERROR', error: 'No SONAR_TOKEN provided' })
   };
-  const crew = new Crew({ simulated: false, sonar, stateFile, runsDir });
+  const crew = new Crew({ simulated: false, sonar, stateFile, runsDir, config: { REPO_DIR: dir } });
   const results = await crew.runCycle('live-no-token');
   assert.deepStrictEqual(results, { fixed: [], skipped: [], needsHuman: [] });
   assert.strictEqual(new Reporter(runsDir).readLedger().length, 0);
@@ -179,13 +179,13 @@ test('Live Gatekeeper refusal leaves process.cwd() git branch unchanged', async 
 });
 
 test('Max-fixes deferral keeps the issue queued, never marks it done', async () => {
-  const { stateFile, runsDir } = sandbox();
+  const { dir, stateFile, runsDir } = sandbox();
   const fixtureIssues = [
     { key: 'D-1', severity: 'CRITICAL', type: 'BUG', message: 'one', effort: '10min' },
     { key: 'D-2', severity: 'MAJOR', type: 'BUG', message: 'two', effort: '10min' }
   ];
   const crew = new Crew({
-    simulated: true, fixtureIssues, stateFile, runsDir, config: { MAX_FIXES: 1 }
+    simulated: true, fixtureIssues, stateFile, runsDir, config: { MAX_FIXES: 1, REPO_DIR: dir }
   });
   const results = await crew.runCycle('deferral');
   assert.strictEqual(results.fixed.length, 1);

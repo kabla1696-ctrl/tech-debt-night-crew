@@ -77,7 +77,7 @@ test('Omega agents are built from omega/ specs with their real tools', () => {
 });
 
 test('Fail-closed gate still refuses inside the Omega workflow (live path, gate ERROR)', async () => {
-  const { stateFile, runsDir } = sandbox();
+  const { dir, stateFile, runsDir } = sandbox();
   const sonar = {
     searchOpenIssues: async () => [
       { key: 'LIVE-1', severity: 'CRITICAL', type: 'BUG', message: 'live issue', effort: '10min' }
@@ -86,10 +86,10 @@ test('Fail-closed gate still refuses inside the Omega workflow (live path, gate 
   };
   const fixer = { fixIssue: async () => ({ success: true, branch: 'fix/LIVE-1' }) };
   const gatekeeper = new Gatekeeper(
-    { DRY_RUN: false, SONAR_PROJECT: 'x', GATE_POLL_ATTEMPTS: 3, GATE_POLL_SECONDS: 0 },
+    { DRY_RUN: false, SONAR_PROJECT: 'x', GATE_POLL_ATTEMPTS: 3, GATE_POLL_SECONDS: 0, REPO_DIR: dir },
     sonar
   );
-  const crew = new Crew({ simulated: false, sonar, fixer, gatekeeper, stateFile, runsDir });
+  const crew = new Crew({ simulated: false, sonar, fixer, gatekeeper, stateFile, runsDir, config: { REPO_DIR: dir } });
   const results = await crew.runCycle('omega-live-refused');
   assert.strictEqual(crew.lastOmegaRun.status, 'succeeded');
   assert.strictEqual(results.fixed.length, 0, 'nothing merges without explicit gate OK');
