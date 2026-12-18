@@ -20,41 +20,20 @@ test('1. valid config normalized correctly', () => {
   });
 });
 
-test('2. http rejected', () => {
-  const result = validateExternalTarget({
-    repoUrl: 'http://github.com/owner/repo',
-    requireGatePass: true
-  });
-  assert.strictEqual(result.ok, false);
-  assert.ok(result.errors.some(e => e.includes('protocol')));
-});
+const rejectionCases = [
+  { name: 'http rejected', input: { repoUrl: 'http://github.com/owner/repo', requireGatePass: true }, expectedSub: 'protocol' },
+  { name: 'non-github rejected', input: { repoUrl: 'https://gitlab.com/owner/repo', requireGatePass: true }, expectedSub: 'github.com' },
+  { name: 'credential URL rejected', input: { repoUrl: 'https://token@github.com/owner/repo', requireGatePass: true }, expectedSub: 'credentials' },
+  { name: 'requireGatePass false rejected', input: { repoUrl: 'https://github.com/owner/repo', requireGatePass: false }, expectedSub: 'gate pass is not optional' }
+];
 
-test('3. non-github rejected', () => {
-  const result = validateExternalTarget({
-    repoUrl: 'https://gitlab.com/owner/repo',
-    requireGatePass: true
+for (const { name, input, expectedSub } of rejectionCases) {
+  test(name, () => {
+    const result = validateExternalTarget(input);
+    assert.strictEqual(result.ok, false);
+    assert.ok(result.errors.some(e => e.includes(expectedSub)));
   });
-  assert.strictEqual(result.ok, false);
-  assert.ok(result.errors.some(e => e.includes('github.com')));
-});
-
-test('4. credential URL rejected', () => {
-  const result = validateExternalTarget({
-    repoUrl: 'https://token@github.com/owner/repo',
-    requireGatePass: true
-  });
-  assert.strictEqual(result.ok, false);
-  assert.ok(result.errors.some(e => e.includes('credentials')));
-});
-
-test('5. requireGatePass false rejected', () => {
-  const result = validateExternalTarget({
-    repoUrl: 'https://github.com/owner/repo',
-    requireGatePass: false
-  });
-  assert.strictEqual(result.ok, false);
-  assert.ok(result.errors.some(e => e.includes('gate pass is not optional')));
-});
+}
 
 test('6. maxFixes out of range rejected', () => {
   for (const bad of [0, 21, -5, '10']) {
