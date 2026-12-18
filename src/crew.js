@@ -25,6 +25,9 @@ function formatDuration(ms) {
 export class Crew {
   constructor(options = {}) {
     this.config = { ...loadConfig(), ...(options.config || {}) };
+    if (options.repoDir) {
+      this.config.REPO_DIR = options.repoDir;
+    }
     this.sonar = options.sonar || new SonarClient(this.config);
     this.scout = new Scout();
     this.fixer = options.fixer || new Fixer(this.config);

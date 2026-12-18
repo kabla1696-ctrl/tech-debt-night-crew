@@ -26,43 +26,46 @@ function git(args, options = {}) {
   });
 }
 
-function dirtyPaths() {
-  const out = git(['status', '--porcelain', '--', '.', ':!runs']);
+function dirtyPaths(cwd) {
+  const out = git(['status', '--porcelain', '--', '.', ':!runs'], { cwd: cwd || process.cwd() });
   return out.split('\n').filter(Boolean);
 }
 
-function cleanupAfterFailure(branchName, preHead) {
+function cleanupAfterFailure(branchName, preHead, cwd) {
+  const repoCwd = cwd || process.cwd();
   try {
-    git(['checkout', 'main'], { stdio: 'inherit' });
+    git(['checkout', 'main'], { stdio: 'inherit', cwd: repoCwd });
   } catch {
     // already on main
   }
   // Restore dirty paths outside runs (Tirion leftovers)
-  const dirty = dirtyPaths();
+  const dirty = dirtyPaths(repoCwd);
   if (dirty.length > 0) {
-    git(['checkout', 'HEAD', '--', '.', ':!runs'], { stdio: 'inherit' });
-    git(['checkout-index', '--stage=all', '--', '.'], { stdio: 'inherit' });
-    git(['clean', '-fd', '--exclude=runs'], { stdio: 'inherit' });
+    git(['checkout', 'HEAD', '--', '.', ':!runs'], { stdio: 'inherit', cwd: repoCwd });
+    git(['checkout-index', '--stage=all', '--', '.'], { stdio: 'inherit', cwd: repoCwd });
+    git(['clean', '-fd', '--exclude=runs'], { stdio: 'inherit', cwd: repoCwd });
   }
   try {
-    git(['branch', '-D', branchName], { stdio: 'inherit' });
+    git(['branch', '-D', branchName], { stdio: 'inherit', cwd: repoCwd });
   } catch {
     // branch might not exist
   }
 }
 
-function stageAndCommit(issue) {
-  git(['add', '-A', '--', '.', ':!runs'], { stdio: 'inherit' });
+function stageAndCommit(issue, cwd) {
+  const repoCwd = cwd || process.cwd();
+  git(['add', '-A', '--', '.', ':!runs'], { stdio: 'inherit', cwd: repoCwd });
   const subject = `Fix ${issue.key}: ${String(issue.message || 'tech debt remediation').replace(/\s+/g, ' ').slice(0, 100)}`;
-  git(['commit', '-m', subject], { stdio: 'inherit' });
+  git(['commit', '-m', subject], { stdio: 'inherit', cwd: repoCwd });
 }
 
-function moveToBranchAndRestoreMain(branchName, commitHash, preHead) {
-  git(['checkout', branchName], { stdio: 'inherit' });
-  git(['cherry-pick', commitHash], { stdio: 'inherit' });
-  git(['checkout', 'main'], { stdio: 'inherit' });
-  git(['reset', '--hard', preHead], { stdio: 'inherit' });
-  git(['checkout', branchName], { stdio: 'inherit' });
+function moveToBranchAndRestoreMain(branchName, commitHash, preHead, cwd) {
+  const repoCwd = cwd || process.cwd();
+  git(['checkout', branchName], { stdio: 'inherit', cwd: repoCwd });
+  git(['cherry-pick', commitHash], { stdio: 'inherit', cwd: repoCwd });
+  git(['checkout', 'main'], { stdio: 'inherit', cwd: repoCwd });
+  git(['reset', '--hard', preHead], { stdio: 'inherit', cwd: repoCwd });
+  git(['checkout', branchName], { stdio: 'inherit', cwd: repoCwd });
 }
 
 /**
@@ -80,6 +83,7 @@ export class Fixer {
     this.config = config;
     this.subagentRunner = subagentRunner || new CommandSubagentRunner({ defaultTimeoutMs: 900_000 });
     this.lastSubagentRun = null;
+    this.repoDir = config.REPO_DIR || process.cwd();
   }
 
   /**
@@ -113,14 +117,14 @@ export class Fixer {
       runtime: 'code-agent',
       command,
       args: ['--prompt', prompt, '--max-model-requests', '12', '--no-subagents'],
-      cwd: process.cwd(),
+      cwd: this.repoDir,
       env,
       timeoutMs: 900_000,
       description: 'Tirion headless fixer subagent, bounded model requests, no subagents of its own.'
     });
     const sandbox = createSandbox({
       mode: 'local',
-      root: process.cwd(),
+      root: this.repoDir,
       timeoutMs: 900_000,
       env,
       commandAllowlist: [command, this.config.TIRION_BIN, path.basename(command)]
@@ -150,6 +154,7 @@ export class Fixer {
 
   async fixIssue(issue, simulated = false) {
     const branchName = branchNameFor(issue.key);
+    const repoCwd = this.repoDir;
     const prompt = [
       `Fix exactly one SonarQube issue and nothing else.`,
       `Issue ${issue.key}: ${issue.message || 'Remediate code smell or bug'}`,
@@ -169,7 +174,7 @@ export class Fixer {
     }
 
     try {
-      const dirty = dirtyPaths();
+      const dirty = dirtyPaths(repoCwd);
       if (dirty.length > 0) {
         return {
           success: false,
@@ -178,15 +183,15 @@ export class Fixer {
         };
       }
 
-      git(['checkout', '-b', branchName], { stdio: 'inherit' });
+      git(['checkout', '-b', branchName], { stdio: 'inherit', cwd: repoCwd });
 
-      const preHead = git(['rev-parse', 'HEAD']).trim();
-      const preBranch = git(['rev-parse', '--abbrev-ref', 'HEAD']).trim();
+      const preHead = git(['rev-parse', 'HEAD'], { cwd: repoCwd }).trim();
+      const preBranch = git(['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: repoCwd }).trim();
 
       try {
         await this.runTirionSubagent(issue, prompt);
       } catch (tirionErr) {
-        git(['checkout', 'main'], { stdio: 'inherit' });
+        git(['checkout', 'main'], { stdio: 'inherit', cwd: repoCwd });
         return {
           success: false,
           branch: branchName,
@@ -194,21 +199,21 @@ export class Fixer {
         };
       }
 
-      const postHead = git(['rev-parse', 'HEAD']).trim();
-      const currentBranch = git(['rev-parse', '--abbrev-ref', 'HEAD']).trim();
-      const postDirty = dirtyPaths();
+      const postHead = git(['rev-parse', 'HEAD'], { cwd: repoCwd }).trim();
+      const currentBranch = git(['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: repoCwd }).trim();
+      const postDirty = dirtyPaths(repoCwd);
 
       if (currentBranch === 'main' && postHead !== preHead && postDirty.length > 0) {
         // Tirion switched to main, committed or made changes there.
         // Stage/commit on main temporarily or stash/move them to fix branch, reset main, and commit on fix branch.
-        git(['add', '-A', '--', '.', ':!runs'], { stdio: 'inherit' });
-        git(['commit', '-m', `Temporary commit for ${issue.key}`], { stdio: 'inherit' });
-        const dirtyCommit = git(['rev-parse', 'HEAD']).trim();
-        git(['checkout', branchName], { stdio: 'inherit' });
-        git(['cherry-pick', dirtyCommit], { stdio: 'inherit' });
-        git(['checkout', 'main'], { stdio: 'inherit' });
-        git(['reset', '--hard', preHead], { stdio: 'inherit' });
-        git(['checkout', branchName], { stdio: 'inherit' });
+        git(['add', '-A', '--', '.', ':!runs'], { stdio: 'inherit', cwd: repoCwd });
+        git(['commit', '-m', `Temporary commit for ${issue.key}`], { stdio: 'inherit', cwd: repoCwd });
+        const dirtyCommit = git(['rev-parse', 'HEAD'], { cwd: repoCwd }).trim();
+        git(['checkout', branchName], { stdio: 'inherit', cwd: repoCwd });
+        git(['cherry-pick', dirtyCommit], { stdio: 'inherit', cwd: repoCwd });
+        git(['checkout', 'main'], { stdio: 'inherit', cwd: repoCwd });
+        git(['reset', '--hard', preHead], { stdio: 'inherit', cwd: repoCwd });
+        git(['checkout', branchName], { stdio: 'inherit', cwd: repoCwd });
 
         return {
           success: true,
@@ -217,9 +222,9 @@ export class Fixer {
           message: `Tirion modified/committed on main with dirty paths; moved to ${branchName} and restored main`
         };
       } else if (postDirty.length > 0) {
-        git(['add', '-A', '--', '.', ':!runs'], { stdio: 'inherit' });
+        git(['add', '-A', '--', '.', ':!runs'], { stdio: 'inherit', cwd: repoCwd });
         const subject = `Fix ${issue.key}: ${String(issue.message || 'tech debt remediation').replace(/\s+/g, ' ').slice(0, 100)}`;
-        git(['commit', '-m', subject], { stdio: 'inherit' });
+        git(['commit', '-m', subject], { stdio: 'inherit', cwd: repoCwd });
 
         return {
           success: true,
@@ -238,11 +243,11 @@ export class Fixer {
         // Tirion switched to main and committed there. Move that commit onto the fix branch
         // and reset main back to preHead, keeping nothing on main without the gate.
         const tirionCommit = postHead;
-        git(['checkout', branchName], { stdio: 'inherit' });
-        git(['cherry-pick', tirionCommit], { stdio: 'inherit' });
-        git(['checkout', 'main'], { stdio: 'inherit' });
-        git(['reset', '--hard', preHead], { stdio: 'inherit' });
-        git(['checkout', branchName], { stdio: 'inherit' });
+        git(['checkout', branchName], { stdio: 'inherit', cwd: repoCwd });
+        git(['cherry-pick', tirionCommit], { stdio: 'inherit', cwd: repoCwd });
+        git(['checkout', 'main'], { stdio: 'inherit', cwd: repoCwd });
+        git(['reset', '--hard', preHead], { stdio: 'inherit', cwd: repoCwd });
+        git(['checkout', branchName], { stdio: 'inherit', cwd: repoCwd });
 
         return {
           success: true,
@@ -251,8 +256,8 @@ export class Fixer {
           message: `Tirion committed on main; moved fix commit to ${branchName} and restored main`
         };
       } else {
-        git(['checkout', 'main'], { stdio: 'inherit' });
-        git(['branch', '-D', branchName], { stdio: 'inherit' });
+        git(['checkout', 'main'], { stdio: 'inherit', cwd: repoCwd });
+        git(['branch', '-D', branchName], { stdio: 'inherit', cwd: repoCwd });
         return {
           success: false,
           branch: branchName,
@@ -261,7 +266,7 @@ export class Fixer {
       }
     } catch (err) {
       try {
-        git(['checkout', 'main'], { stdio: 'inherit' });
+        git(['checkout', 'main'], { stdio: 'inherit', cwd: repoCwd });
       } catch {
         // already on main or branch never created
       }

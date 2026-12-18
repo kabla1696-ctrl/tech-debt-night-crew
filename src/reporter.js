@@ -66,12 +66,42 @@ export class Reporter {
     const needsHuman = safe.needsHuman || [];
     const dateStr = new Date().toISOString().split('T')[0];
     const mode = meta.mode || 'live';
+    const repoUrl = meta.repoUrl || 'https://github.com/kabla1696-ctrl/tech-debt-night-crew';
+    const cycles = meta.cycles;
+    const durationMinutes = meta.durationMinutes;
+    const emptyCycles = meta.emptyCycles || 0;
+
     const verdict = refused.length === 0 && needsHuman.length === 0
       ? 'Clean night: everything the crew touched passed the gate.'
       : 'Honest night: the gate refused some work and it was NOT merged. Details below.';
 
+    const tldr = `TL;DR: ${fixed.length} fixed, ${refused.length} refused, ${needsHuman.length} need you. Coffee first, details below.`;
+
+    const hasCyclesOrDuration = cycles !== undefined || durationMinutes !== undefined;
+
+    const summaryHeader = hasCyclesOrDuration
+      ? '| Fixed & merged | Refused by gate | Needs human | Cycles | Duration | Mode |'
+      : '| Fixed & merged | Refused by gate | Needs human | Mode |';
+    const summaryDivider = hasCyclesOrDuration
+      ? '|---|---|---|---|---|---|'
+      : '|---|---|---|---|';
+    const summaryRow = hasCyclesOrDuration
+      ? `| ${fixed.length} | ${refused.length} | ${needsHuman.length} | ${cycles ?? '-'} | ${durationMinutes !== undefined ? `${durationMinutes} min` : '-'} | ${clean(mode)} |`
+      : `| ${fixed.length} | ${refused.length} | ${needsHuman.length} | ${clean(mode)} |`;
+
     const fixedRows = fixed.length
-      ? fixed.map((f) => `| ${clean(f.key)} | ${clean(f.message || 'Fixed')} | \`${clean(f.branch)}\` | **${clean(f.gateStatus || 'OK')}** |`).join('\n')
+      ? fixed.map((f) => {
+          let link = '-';
+          const fUrl = f.url;
+          if (typeof fUrl === 'string' && fUrl.startsWith('https://github.com/')) {
+            link = `[PR](${fUrl})`;
+          } else if (f.branch) {
+            const cleanBranch = clean(f.branch);
+            const encodedBranch = cleanBranch.split('/').map(encodeURIComponent).join('/');
+            link = `[branch](${repoUrl}/tree/${encodedBranch})`;
+          }
+          return `| ${clean(f.key)} | ${clean(f.message || 'Fixed')} | ${link} | \`${clean(f.gateStatus || 'OK')}\` |`;
+        }).join('\n')
       : '| - | _Nothing merged this run._ | - | - |';
 
     const refusedList = refused.length
@@ -82,18 +112,33 @@ export class Reporter {
       ? needsHuman.map((n) => `- **${clean(n.key)}** — ${clean(n.reason || 'Requires human review')}`).join('\n')
       : '_None. No human needed._';
 
+    let whatWentWrong = '';
+    const hasWrong = refused.length > 0 || needsHuman.length > 0 || emptyCycles > 0;
+    if (hasWrong) {
+      const parts = [];
+      if (refused.length > 0) parts.push(`${refused.length} refused by gate`);
+      if (needsHuman.length > 0) parts.push(`${needsHuman.length} need human review`);
+      if (emptyCycles > 0) parts.push(`queue was empty for ${emptyCycles} cycle(s) and already-processed issues were skipped (no-redo)`);
+      whatWentWrong = `## What went wrong (honest first)\n\n- **Gate / Queue honesty:** ${parts.join('; ')}.\n`;
+    } else {
+      whatWentWrong = `## What went wrong (honest first)\n\n_Nothing went wrong and no empty cycles._\n`;
+    }
+
     const content = `# Tech-Debt Night Crew — Morning Report (${dateStr})
+
+${tldr}
 
 ${verdict}
 
-| Fixed & merged | Refused by gate | Needs human | Mode |
-|---|---|---|---|
-| ${fixed.length} | ${refused.length} | ${needsHuman.length} | ${clean(mode)} |
+${summaryHeader}
+${summaryDivider}
+${summaryRow}
 
 ${meta.runId ? `Run: \`${clean(meta.runId)}\`${meta.startedAt ? ` · started ${clean(meta.startedAt)}` : ''}${meta.finishedAt ? ` · finished ${clean(meta.finishedAt)}` : ''}\n` : ''}
+${whatWentWrong}
 ## Fixed and merged (${fixed.length})
 
-| Issue | What | Branch | Sonar gate |
+| Issue | What | Link | Sonar gate |
 |---|---|---|---|
 ${fixedRows}
 
@@ -108,7 +153,9 @@ ${needsHumanList}
 ## Proof
 
 - Every decision above is one append-only line in \`runs/proof-ledger.jsonl\` (run id, mode, branch, gate status, timestamp).
+- Heartbeat log: \`runs/night-crew-loop.log\`
 - SonarQube Cloud: [kabla1696-ctrl_tech-debt-night-crew](https://sonarcloud.io/project/overview?id=kabla1696-ctrl_tech-debt-night-crew)
+- Repository: [tech-debt-night-crew](${repoUrl})
 - Rule that never bends: no explicit gate **OK**, no merge. Errors, timeouts and missing tokens refuse too.
 
 ## What happens next

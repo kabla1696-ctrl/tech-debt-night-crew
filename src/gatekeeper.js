@@ -6,10 +6,11 @@ import { SonarClient } from './sonar.js';
 const GIT = '/usr/bin/git';
 const SAFE_PATH = '/home/nishi/.local/bin:/usr/local/bin:/usr/bin:/bin';
 
-function git(args) {
+function git(args, cwd) {
   return execFileSync(GIT, args, {
     encoding: 'utf8',
     stdio: 'inherit',
+    cwd: cwd || process.cwd(),
     env: { PATH: SAFE_PATH, HOME: process.env.HOME || '/home/nishi' }
   });
 }
@@ -26,6 +27,7 @@ export class Gatekeeper {
   constructor(config = loadConfig(), sonar = null) {
     this.config = config;
     this.sonar = sonar || new SonarClient(this.config);
+    this.repoDir = config.REPO_DIR || process.cwd();
   }
 
   async pollGate(issue) {
@@ -68,7 +70,7 @@ export class Gatekeeper {
 
     if (gate.status !== 'OK') {
       try {
-        git(['checkout', 'main']);
+        git(['checkout', 'main'], this.repoDir);
       } catch {
         // stay where we are; main was never modified
       }
@@ -81,8 +83,8 @@ export class Gatekeeper {
     }
 
     try {
-      git(['checkout', 'main']);
-      git(['merge', '--no-ff', branch, '-m', `Merge ${branch} after SonarQube gate pass`]);
+      git(['checkout', 'main'], this.repoDir);
+      git(['merge', '--no-ff', branch, '-m', `Merge ${branch} after SonarQube gate pass`], this.repoDir);
       return {
         passed: true,
         status: 'OK',
@@ -91,7 +93,7 @@ export class Gatekeeper {
       };
     } catch (mergeErr) {
       try {
-        git(['merge', '--abort']);
+        git(['merge', '--abort'], this.repoDir);
       } catch {
         // no merge in progress
       }

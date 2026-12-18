@@ -15,10 +15,11 @@ change) + **Omega** agents (the crew roles), gated by **SonarQube Cloud**.
 | SonarQube quality gate on `main` | **PASS** — [SonarCloud project](https://sonarcloud.io/project/overview?id=kabla1696-ctrl_tech-debt-night-crew) (security / reliability / maintainability rating A) |
 | Real fix merged through a PR after gate pass | [PR #1](https://github.com/kabla1696-ctrl/tech-debt-night-crew/pull/1) — Tirion fix (session `sess_7b7aa5c4526d257d`), SonarCloud Code Analysis **pass**, merged `c15a0cc` |
 | Gate refusal is real, not theatre | `npm run demo` → Fixed 2, **Refused 1**; refused list in [`runs/morning-report.md`](runs/morning-report.md) |
+| Adversarial Gate Gauntlet (6/6 refused) | `npm run gauntlet` — 6/6 refusal test for gate errors, missing tokens, dirty trees, duplicate no-ops, empty diffs, and leaked secrets; ledger in [`runs/gauntlet-ledger.jsonl`](runs/gauntlet-ledger.jsonl), docs in [`docs/GAUNTLET.md`](docs/GAUNTLET.md) |
 | Every decision auditable | [`runs/proof-ledger.jsonl`](runs/proof-ledger.jsonl) — append-only, run id + mode + branch + gate status per line |
 | Pull-the-plug resume, zero redone work | `npm run pull-the-plug` → SIGKILL mid-run, restart, ledger assertions PASS; log in [`runs/pull-the-plug-proof.log`](runs/pull-the-plug-proof.log) |
-| Tests | `npm test` — 58/58, incl. fail-closed gate (ERROR/WARN/NONE/timeout/no-token all refuse), gate polling, corrupt-checkpoint resume, no-redo loop, and Omega runtime invocation (`tests/omega-runtime.test.js`) |
-| Adversarial Gate Gauntlet | 6/6 refused — `npm run gauntlet` ([`docs/GAUNTLET.md`](docs/GAUNTLET.md)) |
+| Tests | `npm test` — 64/64, incl. fail-closed gate (ERROR/WARN/NONE/timeout/no-token all refuse), gate polling, corrupt-checkpoint resume, no-redo loop, and Omega runtime invocation (`tests/omega-runtime.test.js`) |
+| Morning Report v2 (real 17–18 Dec run) | [`docs/MORNING-REPORT.md`](docs/MORNING-REPORT.md) — TL;DR, honest-first (empty cycles 2–17), fixed issues with links, proof ledger & heartbeat log |
 | Hash-linked receipts | `npm run verify-receipts` — tamper-evident cryptographic proof ledger |
 | Judge Replay Pack | One command: `npm run judge-replay` → [`runs/judge-replay-verdict.json`](runs/judge-replay-verdict.json), 7/7 PASS |
 | Loop mechanics for the 6h run (short proof) | `npm run dry-run` — 9s, 5 cycles, heartbeat every cycle, checkpoint + no-redo assertions PASS; transcript in [`runs/dry-run-readiness-proof.log`](runs/dry-run-readiness-proof.log). **Honestly labelled: this is not the 6h run** |
@@ -27,7 +28,7 @@ change) + **Omega** agents (the crew roles), gated by **SonarQube Cloud**.
 | Zero code smells on main | Last code smell (reporter regex S8786) fixed in PR #13 |
 | 6h+ unattended run | **COMPLETED 17–18 Dec 2026**: started 22:53 Dhaka, finished 05:53 Dhaka (420 minutes, 17 cycles, Fixed 3 / Refused 0 / Needs-human 0); heartbeat log [`runs/night-crew-loop.log`](runs/night-crew-loop.log), morning report [`runs/morning-report.md`](runs/morning-report.md), merged via PR #12. Cycles 2–17 found an empty queue and skipped already-processed issues (no-redo). Nobody touched it during the run; the loop finished itself |
 | Demo video | Recorded: 150 seconds, captions, gate-refusal moment first; upload link added at submission |
-| Coverage | `npm run test:coverage` — **93.02% lines**, 58/58 tests; record in [`docs/coverage.md`](docs/coverage.md). Lcov import into SonarQube prepared (`docs/coverage.md`, `.github/workflows/sonar.yml`), but SonarCloud does not display coverage until a `SONAR_TOKEN` secret exists and automatic analysis is disabled (stated honestly) |
+| Coverage | `npm run test:coverage` — **93.02% lines**, 64/64 tests; record in [`docs/coverage.md`](docs/coverage.md). Lcov import into SonarQube prepared (`docs/coverage.md`, `.github/workflows/sonar.yml`), but SonarCloud does not display coverage until a `SONAR_TOKEN` secret exists and automatic analysis is disabled (stated honestly) |
 | Deep queue for second run | Ready: `scripts/seed-deep-queue.mjs` (18 planted issues), [`docs/DEEP-QUEUE.md`](docs/DEEP-QUEUE.md), second run planned night 20→21 Dec |
 
 ## What makes this crew different
@@ -93,7 +94,7 @@ Safety details judges can verify in code:
 git clone https://github.com/kabla1696-ctrl/tech-debt-night-crew.git
 cd tech-debt-night-crew
 npm install
-npm test            # 58/58
+npm test            # 64/64
 npm run demo        # offline: Fixed 2 / Refused 1 + morning report
 npm run pull-the-plug   # SIGKILL mid-run, resume, assertions
 npm run dry-run     # 9s short loop: heartbeats + checkpoint + no redo

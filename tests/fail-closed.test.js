@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { Gatekeeper } from '../src/gatekeeper.js';
 import { SonarClient } from '../src/sonar.js';
 import { StateManager } from '../src/state.js';
@@ -15,7 +16,7 @@ function sandbox() {
   return { dir, stateFile: path.join(dir, 'state.json'), runsDir: path.join(dir, 'runs') };
 }
 
-const LIVE = { DRY_RUN: false, SONAR_PROJECT: 'x', GATE_POLL_ATTEMPTS: 3, GATE_POLL_SECONDS: 0 };
+const LIVE = { DRY_RUN: false, SONAR_PROJECT: 'x', GATE_POLL_ATTEMPTS: 3, GATE_POLL_SECONDS: 0, REPO_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'night-crew-repo-')) };
 
 test('Gatekeeper live path refuses WARN and NONE, not just ERROR', async () => {
   for (const status of ['WARN', 'NONE', 'ERROR']) {
@@ -119,12 +120,12 @@ test('Sonar client fails closed on missing status and on API exceptions', async 
 });
 
 test('Live cycle with unreachable Sonar merges nothing and still reports', async () => {
-  const { stateFile, runsDir } = sandbox();
+  const { dir, stateFile, runsDir } = sandbox();
   const sonar = {
     searchOpenIssues: async () => { throw new Error('No SONAR_TOKEN provided'); },
     getQualityGateStatus: async () => ({ status: 'ERROR', error: 'No SONAR_TOKEN provided' })
   };
-  const crew = new Crew({ simulated: false, sonar, stateFile, runsDir });
+  const crew = new Crew({ simulated: false, sonar, stateFile, runsDir, config: { REPO_DIR: dir } });
   const results = await crew.runCycle('live-no-token');
   assert.deepStrictEqual(results, { fixed: [], skipped: [], needsHuman: [] });
   assert.strictEqual(new Reporter(runsDir).readLedger().length, 0);
@@ -152,14 +153,39 @@ test('Proof ledger reader skips a torn line instead of losing the ledger', () =>
   assert.strictEqual(entries[0].issueKey, 'A');
 });
 
+test('Live Gatekeeper refusal leaves process.cwd() git branch unchanged', async () => {
+  const { dir } = sandbox();
+  const repoDir = path.join(dir, 'repo');
+  fs.mkdirSync(repoDir, { recursive: true });
+  const gitRepo = (args) => execFileSync('/usr/bin/git', args, { cwd: repoDir, encoding: 'utf8' });
+  gitRepo(['init', '-b', 'main']);
+  gitRepo(['config', 'user.email', 'crew@example.invalid']);
+  gitRepo(['config', 'user.name', 'Night Crew Test']);
+  fs.writeFileSync(path.join(repoDir, 'sentinel.txt'), 'hello\n', 'utf8');
+  gitRepo(['add', '-A']);
+  gitRepo(['commit', '-m', 'init']);
+
+  const origBranch = execFileSync('/usr/bin/git', ['rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8' }).trim();
+  const stubSonar = { getQualityGateStatus: async () => ({ status: 'ERROR' }) };
+  const gatekeeper = new Gatekeeper({ DRY_RUN: false, SONAR_PROJECT: 'x', REPO_DIR: repoDir }, stubSonar);
+  const result = await gatekeeper.evaluateAndMerge({ key: 'REG-1' }, 'fix/REG-1', false);
+
+  assert.strictEqual(result.passed, false);
+  assert.strictEqual(result.action, 'refused');
+
+  const currentBranch = execFileSync('/usr/bin/git', ['rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8' }).trim();
+  assert.strictEqual(currentBranch, origBranch);
+  assert.ok(fs.existsSync(path.join(repoDir, 'sentinel.txt')));
+});
+
 test('Max-fixes deferral keeps the issue queued, never marks it done', async () => {
-  const { stateFile, runsDir } = sandbox();
+  const { dir, stateFile, runsDir } = sandbox();
   const fixtureIssues = [
     { key: 'D-1', severity: 'CRITICAL', type: 'BUG', message: 'one', effort: '10min' },
     { key: 'D-2', severity: 'MAJOR', type: 'BUG', message: 'two', effort: '10min' }
   ];
   const crew = new Crew({
-    simulated: true, fixtureIssues, stateFile, runsDir, config: { MAX_FIXES: 1 }
+    simulated: true, fixtureIssues, stateFile, runsDir, config: { MAX_FIXES: 1, REPO_DIR: dir }
   });
   const results = await crew.runCycle('deferral');
   assert.strictEqual(results.fixed.length, 1);
