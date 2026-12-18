@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node src/cli.js run",
     "test": "node --test",
+    "seed:deep-queue": "node scripts/seed-deep-queue.mjs --list",
     "gauntlet": "node scripts/gauntlet.mjs",
     "verify-receipts": "node scripts/verify-receipts.mjs",
     "judge-replay": "node scripts/judge-replay.mjs",
