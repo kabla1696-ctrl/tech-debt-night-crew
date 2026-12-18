@@ -1,0 +1,43 @@
+name: SonarQube coverage scan
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  sonar:
+    runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Create coverage directory
+        run: mkdir -p coverage
+
+      - name: Run tests with LCOV coverage
+        run: npm run test:coverage:lcov
+
+      - name: SonarQube Scan
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@v6
+
+      - name: SonarQube Notice (Skipped)
+        if: env.SONAR_TOKEN == ''
+        run: |
+          echo "Notice: SONAR_TOKEN secret is not configured in this repository."
+          echo "Coverage lcov was successfully generated at coverage/lcov.info, but the SonarQube scan step was skipped."
+          echo "Automatic analysis remains in charge until the secret is added and automatic analysis is disabled in SonarCloud."

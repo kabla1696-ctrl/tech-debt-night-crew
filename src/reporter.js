@@ -8,6 +8,7 @@ function clean(text) {
   return escaped
     .split(/\r?\n/)
     .map(line => line.replace(/[ \t]+/g, ' ').trim())
+    .filter(Boolean)
     .join(' ');
 }
 
