@@ -15,7 +15,8 @@
     "pull-the-plug": "bash scripts/pull-the-plug.sh",
     "dry-run": "node scripts/dry-run-readiness.mjs",
     "demo-assets": "node scripts/make-demo-assets.mjs",
-    "test:coverage": "node --experimental-test-coverage --test"
+    "test:coverage": "node --experimental-test-coverage --test",
+    "test:coverage:lcov": "node --experimental-test-coverage --test --test-reporter=lcov --test-reporter-destination=coverage/lcov.info"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.4.2",
