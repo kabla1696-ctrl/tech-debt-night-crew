@@ -1,0 +1,140 @@
+{
+  "generatedBy": "seed-deep-queue",
+  "totalIssues": 18,
+  "modules": [
+    "billing.js",
+    "inventory.js",
+    "notifications.js",
+    "reports.js",
+    "sessions.js",
+    "pricing.js"
+  ],
+  "entries": [
+    {
+      "id": "DQ-01",
+      "file": "billing.js",
+      "pattern": "var-instead-of-const",
+      "description": "Use of var instead of let or const",
+      "expectedFix": "Replace var with const or let"
+    },
+    {
+      "id": "DQ-02",
+      "file": "billing.js",
+      "pattern": "loose-equality",
+      "description": "Use of loose equality operator == instead of ===",
+      "expectedFix": "Replace == with ==="
+    },
+    {
+      "id": "DQ-03",
+      "file": "billing.js",
+      "pattern": "unused-variable",
+      "description": "Unused local variable declared inside function",
+      "expectedFix": "Remove unused variable"
+    },
+    {
+      "id": "DQ-04",
+      "file": "inventory.js",
+      "pattern": "useless-assignment",
+      "description": "Useless local variable assignment that is never read",
+      "expectedFix": "Remove redundant assignment"
+    },
+    {
+      "id": "DQ-05",
+      "file": "inventory.js",
+      "pattern": "nested-ternary",
+      "description": "Nested ternary operator makes code hard to read",
+      "expectedFix": "Flatten nested ternary into standard conditional"
+    },
+    {
+      "id": "DQ-06",
+      "file": "inventory.js",
+      "pattern": "duplicated-string-literal",
+      "description": "Duplicated string literal repeated across module",
+      "expectedFix": "Extract string literal into constant"
+    },
+    {
+      "id": "DQ-07",
+      "file": "notifications.js",
+      "pattern": "prefer-const",
+      "description": "Identifier is never reassigned; use const instead of let",
+      "expectedFix": "Change let to const"
+    },
+    {
+      "id": "DQ-08",
+      "file": "notifications.js",
+      "pattern": "empty-function",
+      "description": "Empty function body without implementation or comment",
+      "expectedFix": "Add implementation or comment to function body"
+    },
+    {
+      "id": "DQ-09",
+      "file": "notifications.js",
+      "pattern": "redundant-boolean-literal",
+      "description": "Redundant comparison against boolean literal",
+      "expectedFix": "Simplify boolean expression"
+    },
+    {
+      "id": "DQ-10",
+      "file": "reports.js",
+      "pattern": "var-instead-of-const",
+      "description": "Use of var instead of let or const",
+      "expectedFix": "Replace var with const or let"
+    },
+    {
+      "id": "DQ-11",
+      "file": "reports.js",
+      "pattern": "loose-equality",
+      "description": "Use of loose equality operator == instead of ===",
+      "expectedFix": "Replace == with ==="
+    },
+    {
+      "id": "DQ-12",
+      "file": "reports.js",
+      "pattern": "useless-assignment",
+      "description": "Useless local variable assignment that is never read",
+      "expectedFix": "Remove redundant assignment"
+    },
+    {
+      "id": "DQ-13",
+      "file": "sessions.js",
+      "pattern": "unused-variable",
+      "description": "Unused local variable declared inside function",
+      "expectedFix": "Remove unused variable"
+    },
+    {
+      "id": "DQ-14",
+      "file": "sessions.js",
+      "pattern": "nested-ternary",
+      "description": "Nested ternary operator makes code hard to read",
+      "expectedFix": "Flatten nested ternary into standard conditional"
+    },
+    {
+      "id": "DQ-15",
+      "file": "sessions.js",
+      "pattern": "prefer-const",
+      "description": "Identifier is never reassigned; use const instead of let",
+      "expectedFix": "Change let to const"
+    },
+    {
+      "id": "DQ-16",
+      "file": "pricing.js",
+      "pattern": "duplicated-string-literal",
+      "description": "Duplicated string literal repeated across module",
+      "expectedFix": "Extract string literal into constant"
+    },
+    {
+      "id": "DQ-17",
+      "file": "pricing.js",
+      "pattern": "empty-function",
+      "description": "Empty function body without implementation or comment",
+      "expectedFix": "Add implementation or comment to function body"
+    },
+    {
+      "id": "DQ-18",
+      "file": "pricing.js",
+      "pattern": "redundant-boolean-literal",
+      "description": "Redundant comparison against boolean literal",
+      "expectedFix": "Simplify boolean expression"
+    }
+  ]
+}
