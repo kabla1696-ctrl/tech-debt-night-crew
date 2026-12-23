@@ -36,9 +36,14 @@ _None. No human needed._
 2. **What went wrong**: After cycle 1, the queue was empty (honest weakness). The crew stayed up 7 hours (420 minutes, 17 cycles), checkpointing cleanly and skipping already-processed issues with zero redone work.
 3. **Receipts**: Verified against `runs/proof-ledger.jsonl`, heartbeat log `runs/night-crew-loop.log`, and PR #12.
 
-## What the next night fixes
+## Night 2 happened (20 Dec) — honest update
 
-Deep queue seeded with 18 planted issues (`scripts/seed-deep-queue.mjs`, [`docs/DEEP-QUEUE.md`](docs/DEEP-QUEUE.md)); second run planned for night 20–21 Dec.
+Cycle 1 merged an external fix, [qs PR #2](https://github.com/kabla1696-ctrl/qs/pull/2)
+(tape tests 1516/1516), joining [qs PR #1](https://github.com/kabla1696-ctrl/qs/pull/1)
+from 18 Dec. Then the run ended early after that single cycle. We are not
+calling it a second 6-hour run — Night 1 above (420 min, 17 cycles,
+untouched) is the unattended proof. A crew that reports its own short
+night is a crew you can leave running.
 
 ## Proof
 

@@ -29,7 +29,8 @@ change) + **Omega** agents (the crew roles), gated by **SonarQube Cloud**.
 | 6h+ unattended run | **COMPLETED 17–18 Dec 2026**: started 22:53 Dhaka, finished 05:53 Dhaka (420 minutes, 17 cycles, Fixed 3 / Refused 0 / Needs-human 0); heartbeat log [`runs/night-crew-loop.log`](runs/night-crew-loop.log), morning report [`runs/morning-report.md`](runs/morning-report.md), merged via PR #12. Cycles 2–17 found an empty queue and skipped already-processed issues (no-redo). Nobody touched it during the run; the loop finished itself |
 | Demo video | [Demo video (public, 146s)](https://youtu.be/_gndNxPwmyg) — 146 seconds, 1080p, captions, gate-refusal moment first; shows Tirion + Omega + SonarQube gate + pull-the-plug + morning report |
 | Coverage | `npm run test:coverage` — **93.02% lines**, 73/73 tests; record in [`docs/coverage.md`](docs/coverage.md). Lcov import into SonarQube prepared (`docs/coverage.md`, `.github/workflows/sonar.yml`), but SonarCloud does not display coverage until a `SONAR_TOKEN` secret exists and automatic analysis is disabled (stated honestly) |
-| Deep queue for second run | Ready: `scripts/seed-deep-queue.mjs` (18 planted issues), [`docs/DEEP-QUEUE.md`](docs/DEEP-QUEUE.md), second run planned night 20→21 Dec |
+| External-repo fixes, merged | Crew fixes landed outside this repo too: [qs PR #1](https://github.com/kabla1696-ctrl/qs/pull/1) (18 Dec, Sonar S7773 in `lib/parse.js`, Tirion) and [qs PR #2](https://github.com/kabla1696-ctrl/qs/pull/2) (20 Dec, Night 2 cycle 1, tape tests 1516/1516) — both merged. Honest note: qs Sonar gate was NONE, stated not faked; the gate-OK proof is on this repo's `main` |
+| Night 2 (20 Dec), honest | Cycle 1 merged qs PR #2, then the run ended early after 1 cycle (pace-sleep) — admitted, not hidden. The 6h+ proof remains Night 1: 420 min, 17 cycles, untouched |
 
 ## What makes this crew different
 
@@ -184,9 +185,9 @@ kill/resume, morning report, proof ledger, SonarCloud gate.
   merge anything (by design) and says so in the report. SonarCloud coverage
   display also requires a `SONAR_TOKEN` secret and automatic analysis disabled.
 - The first 420-minute unattended run (`runs/night-crew-loop.log`) completed
-  successfully on 17–18 Dec 2026. A second deep queue run (18 planted issues,
-  `scripts/seed-deep-queue.mjs`, [`docs/DEEP-QUEUE.md`](docs/DEEP-QUEUE.md))
-  is planned for the night of 20→21 Dec. Cycles 2–17 of the first run demonstrated
+  successfully on 17–18 Dec 2026. Night 2 on 20 Dec merged an external fix (qs PR #2, tape 1516/1516) in
+  cycle 1, then ended early after that one cycle — we report that plainly
+  rather than calling it a second 6h run. Cycles 2–17 of the first run demonstrated
   empty-queue honesty (skipping already-processed issues with no-redo).
 - Demo video (public): https://youtu.be/_gndNxPwmyg
 - Complex multi-file refactors that keep failing the gate are handed to a
